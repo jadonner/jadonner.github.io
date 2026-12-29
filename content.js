@@ -51,37 +51,23 @@ const CONTENT = {
     ["Education", "University at Buffalo, B.S. Computer Science, minor in Mathematics, May 2023"],
   ],
 
-  /* PLACEHOLDERS: replace these with real projects, then delete `sample: true`.
-     The "sample" labels disappear by themselves. `link` may stay empty. */
+  /* One branch grows for each project. `link` may stay empty.
+     Delete `sample: true` once an entry is real, and its "Sample" mark goes away. */
   projects: [
-    {
-      sample: true,
-      name: "Track day log",
-      about: "Records sessions, tire pressures and notes for each day at the circuit.",
-      stack: "C#, PostgreSQL",
-      link: "",
-    },
-    {
-      sample: true,
-      name: "Matchday planner",
-      about: "Shows who is available this weekend and helps pick a starting eleven.",
-      stack: "JavaScript, HTML/CSS",
-      link: "",
-    },
-    {
-      sample: true,
-      name: "Garage ledger",
-      about: "Keeps parts, costs and service dates for a car in one searchable place.",
-      stack: "Python, SQL",
-      link: "",
-    },
+    { name: "Project one", about: "What it does and who it helps, in a line or two.", stack: "Language, framework, database", link: "", sample: true },
+    { name: "Project two", about: "The problem you set out to solve, and what changed once it worked.", stack: "Language, cloud service", link: "", sample: true },
+    { name: "Project three", about: "The hard part, and how you got past it.", stack: "Language, library", link: "", sample: true },
+    { name: "Project four", about: "Something small you built because you wanted it to exist.", stack: "Language, tool", link: "", sample: true },
   ],
 
-  /* x and y place each marker on the car drawing, in percent. */
-  mods: [
-    { name: "Intake", x: 79, y: 36, text: "The factory intake is gone, swapped for a different one." },
-    { name: "Electrical", x: 65, y: 52, text: "Some electrical work, hardwired at the fuses." },
-    { name: "Cosmetics", x: 8, y: 29, text: "A few visual changes to make it my own." },
+  /* Put image files in the photos folder, then set `src` to "photos/your-file.jpg".
+     `alt` describes the picture for people who can't see it.
+     While `src` is empty, an ink landscape stands in. */
+  photos: [
+    { src: "", alt: "", caption: "Sample photo one" },
+    { src: "", alt: "", caption: "Sample photo two" },
+    { src: "", alt: "", caption: "Sample photo three" },
+    { src: "", alt: "", caption: "Sample photo four" },
+    { src: "", alt: "", caption: "Sample photo five" },
   ],
-
 };

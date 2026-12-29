@@ -4,225 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joshua Donner</title>
-<meta name="description" content="Joshua Donner is a senior software engineer in New York who builds financial systems, tracks an Elantra N and plays competitive soccer.">
-<meta name="theme-color" content="#1b1f22">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1f22'/%3E%3Cpath d='M4 21v-4l5-2 5-5h7l5 6 3 1v4z' fill='%238dbbdc'/%3E%3Ccircle cx='10' cy='21' r='3.4' fill='%23e8e5de'/%3E%3Ccircle cx='23' cy='21' r='3.4' fill='%23e8e5de'/%3E%3C/svg%3E">
+<meta name="description" content="Joshua Donner is a senior software engineer in New York who builds financial systems and takes photographs.">
+<meta name="theme-color" content="#2f3a40">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a5301d'/%3E%3Cpath d='M12 7v13q0 5-5 4M17 8v16q9 0 9-8t-9-8' fill='none' stroke='%23efe4c9' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Saira+Condensed:wght@600;700&display=swap">
+<!-- text= asks for Latin letters only, so these Japanese typefaces stay a few KB each -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20.%2C%3A%3B!%3F%27%22()%2F%26%23%2B-%40%25%24%E2%80%99%E2%80%9C%E2%80%9D%E2%80%93%C3%A9">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#work">Skip to work</a>
 
-<!-- Shared drawings, reused below with <use> -->
-<svg width="0" height="0" class="defs" aria-hidden="true">
-  <defs>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a4852"/><stop offset="1" stop-color="#14191d"/></linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
-    <radialGradient id="ballshade" cx=".36" cy=".3" r=".8"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
-    <clipPath id="ballclip"><circle r="50"/></clipPath>
-    <path id="bodypath" d="M30 150 L18 146 Q7 136 6 112 Q5 84 12 66 L15 55 L64 50 C104 27 150 9 216 8 C284 7 318 22 380 58 C436 62 488 70 518 85 Q533 93 534 112 L533 138 Q531 149 518 150 L476 150 A46 46 0 1 0 392 150 L164 150 A46 46 0 1 0 80 150 Z"/>
-    <clipPath id="bodyclip"><use href="#bodypath"/></clipPath>
+<main id="paper">
+  <div id="ink" aria-hidden="true"></div>
 
-    <g id="spoke"><path d="M-6 -5 L-8 -27 L-3 -28 L0 -9 L3 -28 L8 -27 L6 -5Z" fill="#0b0d0e" stroke="#4a5155" stroke-width=".7"/></g>
-    <g id="wheel">
-      <circle r="39" fill="#0d0f10"/><circle r="30" fill="#343b3f"/>
-      <circle r="20" fill="#7b8387"/><path d="M12 -17 A21 21 0 0 1 20 6 L13 4 A14 14 0 0 0 8 -11Z" fill="#c4544c"/>
-      <g class="spokes"><use href="#spoke"/><use href="#spoke" transform="rotate(72)"/><use href="#spoke" transform="rotate(144)"/><use href="#spoke" transform="rotate(216)"/><use href="#spoke" transform="rotate(288)"/></g>
-      <circle r="28.5" fill="none" stroke="#0b0d0e" stroke-width="3"/><circle r="30.3" fill="none" stroke="#4a5155" stroke-width=".8"/><circle r="6" fill="#1b1f22"/>
-    </g>
-
-    <g id="car">
-      <path d="M70 156 L78 100 H168 L190 146 H384 L396 98 H476 L484 152Z" fill="#090b0c"/>
-      <use href="#bodypath" class="paint"/>
-      <use href="#bodypath" fill="url(#sheen)"/>
-      <g clip-path="url(#bodyclip)">
-        <!-- door creases -->
-        <path d="M0 84 L236 100 L330 142 L160 140 L120 78Z" fill="#000" opacity=".16"/>
-        <path d="M236 100 L520 84 L400 112 L330 142Z" fill="#000" opacity=".22"/>
-        <path d="M14 82 L236 100 L500 80" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.6"/>
-        <path d="M236 100 L330 142" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.4"/>
-        <!-- lower trim -->
-        <path d="M0 128 L40 128 L80 141 H476 L502 126 H540 V160 H0Z" fill="#14181a"/>
-        <path d="M0 146.500 H540" stroke="#c4544c" stroke-width="3"/>
-        <!-- nose -->
-        <path d="M509 92 L540 98 V128 L512 124 L500 108Z" fill="#14181a"/>
-      </g>
-      <path d="M94 49 C130 28 168 18 217 17 C274 16 308 27 360 57 L330 59 L104 54Z" fill="url(#glass)"/>
-      <path d="M222 17 L226 57 M130 32 L142 55 M318 34 L330 59" stroke="#0e1214" stroke-width="5" fill="none"/>
-      <path d="M232 22 L262 20 L240 55 L231 55Z" fill="#fff" opacity=".07"/>
-      <path d="M228 60 L232 100 L226 140 M142 57 C140 78 152 88 164 104 M334 60 L342 92 L336 140" stroke="#000" stroke-opacity=".45" stroke-width="1.5" fill="none"/>
-      <path d="M196 72 h22 M300 74 h22" stroke="#000" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
-      <path d="M322 60 L326 49 Q340 46 345 53 L342 61Z" class="paint"/>
-      <!-- wing, lamps -->
-      <path d="M8 41 L62 38 L64 42 L10 47Z" fill="#14181a"/><path d="M34 43 L46 42 L50 52 L40 52Z" fill="#14181a"/>
-      <path d="M12 65 L54 62 L48 70 L11 74Z" class="tail"/>
-      <path d="M466 78 L514 85 L524 96 L486 91Z" class="lamp"/>
-      <use href="#wheel" x="122" y="131"/><use href="#wheel" x="434" y="131"/>
-    </g>
-
-    <g id="patch"><path d="M0 -34 L15 -42 L12 -58 L-12 -58 L-15 -42Z" fill="#2a2f32"/><path d="M0 -18 V-34 M15 -42 L35.300 -27.200" stroke="#6d7476" stroke-width="2"/></g>
-    <g id="ball">
-      <circle r="50" fill="#e4e1d9"/>
-      <g clip-path="url(#ballclip)"><use href="#patch"/><use href="#patch" transform="rotate(72)"/><use href="#patch" transform="rotate(144)"/><use href="#patch" transform="rotate(216)"/><use href="#patch" transform="rotate(288)"/><path d="M0 -18 L17.100 -5.600 L10.600 14.600 L-10.600 14.600 L-17.100 -5.600Z" fill="#2a2f32"/></g>
-      <circle r="50" fill="url(#ballshade)"/>
-    </g>
-  </defs>
-</svg>
-
-<header>
-  <a class="me" href="#top">Joshua Donner</a>
-  <nav aria-label="Sections"><a href="#work">Work</a><a href="#projects">Projects</a><a href="#cars">Cars</a><a href="#soccer">Soccer</a></nav>
-</header>
-
-<main>
-<section class="hero" id="top">
-  <div class="intro">
+  <section class="open" id="open">
     <h1>Joshua Donner</h1>
-    <p><strong>Senior software engineer.</strong> I build financial systems by day. The rest of my time goes to side projects, my car and soccer.</p>
-  </div>
+    <p>Senior software engineer in New York. I build financial systems, and take photographs when I'm not.</p>
+    <span class="seal" aria-hidden="true">JD</span>
+  </section>
 
-  <div class="scene" id="scene">
-    <svg viewBox="0 0 1200 600" aria-hidden="true">
-      <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#262b2f"/><stop offset="1" stop-color="#32393d"/></linearGradient>
-        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#23282b"/><stop offset="1" stop-color="#15181a"/></linearGradient>
-        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1e6cd" stop-opacity=".22"/><stop offset="1" stop-color="#f1e6cd" stop-opacity="0"/></linearGradient>
-        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f4ecd8" stop-opacity=".62"/><stop offset="1" stop-color="#f4ecd8" stop-opacity="0"/></linearGradient>
-      </defs>
-
-      <!-- room -->
-      <rect x="-1500" y="-300" width="4200" height="740" fill="url(#wall)"/>
-      <rect x="-1500" y="440" width="4200" height="600" fill="url(#floor)"/>
-      <rect x="-1500" y="428" width="4200" height="12" fill="#1a1e20"/>
-      <!-- roll-up door -->
-      <g><rect x="40" y="24" width="700" height="404" fill="#2b3135"/><path d="M40 105 H740 M40 186 H740 M40 267 H740 M40 348 H740" stroke="#22272a" stroke-width="4"/><path d="M40 109 H740 M40 190 H740 M40 271 H740 M40 352 H740" stroke="#394146" stroke-width="1.500"/><path d="M40 428 V24 H740 V428" fill="none" stroke="#1d2123" stroke-width="10"/></g>
-      <path d="M-1500 560 L2700 560 M300 440 L120 760 M960 440 L1160 760" stroke="#0f1213" stroke-width="2" opacity=".6"/>
-
-      <!-- tires, far right -->
-      <g><ellipse cx="1142" cy="514" rx="58" ry="9" fill="#0b0d0e"/><g fill="#121517" stroke="#2c3235" stroke-width="2"><rect x="1092" y="476" width="100" height="36" rx="13"/><rect x="1096" y="440" width="100" height="36" rx="13"/><rect x="1090" y="404" width="100" height="36" rx="13"/></g></g>
-
-      <!-- bench -->
-      <g>
-        <path d="M806 384 H824 V500 H806Z M1048 384 H1066 V500 H1048Z" fill="#40392f"/>
-        <rect x="824" y="462" width="224" height="10" fill="#38322a"/>
-        <rect x="966" y="384" width="82" height="64" fill="#3b4347"/><path d="M966 416 H1048" stroke="#262b2e" stroke-width="3"/><path d="M994 400 h26 M994 432 h26" stroke="#8d9498" stroke-width="4" stroke-linecap="round"/>
-        <rect x="846" y="424" width="84" height="38" rx="3" fill="#7d403b"/><path d="M846 438 H930" stroke="#5d2f2b" stroke-width="3"/><path d="M872 424 v-9 h32 v9" fill="none" stroke="#8d9498" stroke-width="4"/>
-        <rect x="794" y="370" width="284" height="15" rx="2" fill="#66594a"/><rect x="794" y="370" width="284" height="4" fill="#84745f"/>
-        <!-- mug, jar -->
-        <path d="M1020 346 h22 v24 h-22z M1042 351 h8 v12 h-8" fill="#6c90a8" stroke="#6c90a8" stroke-width="2"/>
-        <rect x="814" y="338" width="24" height="32" rx="3" fill="#4a5357"/><path d="M820 338 V312 M827 338 V304 M833 338 V316" stroke="#9aa1a4" stroke-width="4"/>
-      </g>
-
-      <!-- board -->
-      <g id="o-work">
-        <rect x="806" y="92" width="258" height="162" rx="4" fill="#5b4f42"/><rect x="815" y="101" width="240" height="144" fill="#3a3530"/>
-        <path d="M850 128 L935 142 L1015 126 M935 142 L905 205" stroke="#c4544c" stroke-width="2" fill="none"/>
-        <g class="pin"><rect x="828" y="120" width="58" height="48" fill="#d9d5ca" transform="rotate(-3 857 144)"/><path d="M836 138 h38 M836 147 h30 M836 156 h34" stroke="#888378" stroke-width="3"/><circle cx="856" cy="126" r="4" fill="#c4544c"/></g>
-        <g class="pin"><rect x="902" y="134" width="68" height="34" rx="4" fill="#6c90a8"/><rect x="906" y="138" width="60" height="26" rx="2" fill="none" stroke="#22323d" stroke-width="1.500"/><text x="936" y="158" text-anchor="middle" font-size="19" font-weight="700" fill="#16222a" font-family="Saira Condensed,Arial Narrow,sans-serif">C# SQL</text></g>
-        <g class="pin"><rect x="986" y="118" width="54" height="60" fill="#c6c9c4" transform="rotate(4 1013 148)"/><path d="M997 164 v-12 M1008 165 v-22 M1019 166 v-32" stroke="#56727f" stroke-width="7"/><circle cx="1015" cy="124" r="4" fill="#c4544c"/></g>
-        <g class="pin"><rect x="862" y="190" width="86" height="40" fill="#d9d5ca" transform="rotate(2 905 210)"/><path d="M873 204 h60 M873 214 h46" stroke="#888378" stroke-width="3"/></g>
-        <g class="pin"><rect x="970" y="194" width="66" height="38" fill="#a9b39f" transform="rotate(-3 1003 213)"/><path d="M980 208 h42 M980 218 h30" stroke="#5e6a57" stroke-width="3"/></g>
-      </g>
-
-      <!-- lamp and its light -->
-      <g class="overhead"><path d="M886 48 L984 48 L1230 440 L640 440Z" fill="url(#cone)"/></g>
-      <path d="M935 -200 V26" stroke="#101314" stroke-width="4"/><path d="M912 26 H958 L988 48 H882Z" fill="#14181a"/><rect x="896" y="47" width="78" height="5" class="bulb"/>
-
-      <!-- laptop -->
-      <g id="o-projects"><path d="M868 296 h112 a5 5 0 0 1 5 5 v64 h-122 v-64 a5 5 0 0 1 5 -5z" fill="#7b8387"/><rect x="869" y="302" width="110" height="58" fill="#172126"/><path d="M852 364 H996 L1000 370 H848Z" fill="#a0a7aa"/></g>
-
-      <!-- car with floor reflection -->
-      <ellipse cx="428" cy="522" rx="312" ry="15" fill="#08090a" opacity=".75"/>
-      <use href="#car" transform="translate(130 707) scale(1.100 -1.100)" opacity=".09"/>
-      <g id="o-cars"><use href="#car" transform="translate(130 333) scale(1.100)"/></g>
-
-      <!-- ball -->
-      <ellipse cx="766" cy="523" rx="30" ry="6" fill="#08090a" opacity=".8"/>
-      <g id="o-soccer"><use href="#ball" transform="translate(766 495) scale(.540)"/></g>
-
-      <!-- lights out -->
-      <rect class="dim" x="-1500" y="-300" width="4200" height="1400" fill="#07090b"/>
-      <g class="glow">
-        <path d="M690 424 L1700 270 V640 L690 440Z" fill="url(#beam)"/>
-        <path d="M642 419 L696 426 L707 438 L665 433Z" fill="#fff6df"/>
-        <path d="M143 404.500 L189 401 L183 410 L142 414.500Z" fill="#e0564d"/>
-        <use href="#ball" transform="translate(766 495) scale(.540)"/>
-      </g>
-      <g class="code"><path d="M878 313 h34 M886 323 h52 M886 333 h38 M894 343 h46 M878 353 h20" stroke-width="4" stroke="#8fb3c8"/><path d="M944 323 h18 M930 333 h26" stroke-width="4" stroke="#c98b84"/></g>
-    </svg>
-
-    <a class="spot s-work" href="#work"><span>Work</span></a>
-    <a class="spot s-projects" href="#projects"><span>Projects</span></a>
-    <a class="spot s-cars" href="#cars"><span>Cars</span></a>
-    <a class="spot s-soccer" href="#soccer"><span>Soccer</span></a>
-    <button id="switch" type="button" aria-pressed="true"><i></i><span>Lights</span></button>
-  </div>
-</section>
-
-<section class="band work" id="work">
-  <h2>Work</h2>
-  <p class="lead">I lead the financials workstream of the NY DMV's modernization, replacing a 20 to 30-year-old system that manages hundreds of millions of dollars a year.</p>
-  <div class="years" id="years" role="group" aria-label="Roles by length of time"></div>
-  <div class="split">
+  <section id="work" aria-labelledby="h-work">
+    <div class="head left rise">
+      <h2 id="h-work">Work</h2>
+      <p>I lead the financials workstream of the NY DMV's modernization, replacing a 20 to 30-year-old system that manages hundreds of millions of dollars a year.</p>
+    </div>
     <div id="jobs"></div>
-    <dl id="skills"></dl>
-  </div>
-</section>
+  </section>
 
-<section class="band projects" id="projects">
-  <div class="top"><h2>Projects</h2><a class="btn" href="https://github.com/jadonner" target="_blank" rel="noopener">See my GitHub</a></div>
-  <p id="samplenote" hidden>These three are sample entries, holding the spot until the real ones go up.</p>
-  <ul id="cards"></ul>
-</section>
+  <section id="projects" aria-labelledby="h-projects">
+    <div class="head left rise">
+      <h2 id="h-projects">Projects</h2>
+      <p>Things I've made outside of work. More of my code is on <a href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub</a>.</p>
+    </div>
+    <div id="cards"></div>
+  </section>
 
-<section class="cars" id="cars">
-  <div class="band">
-    <h2>2025 Hyundai Elantra N</h2>
-    <p class="lead">This is what I drive. I've modified it, taken it to the track and parked it at plenty of meets.</p>
-  </div>
-  <div class="stage" id="stage">
-    <div class="carbox">
-      <svg viewBox="-10 0 560 176" role="img" aria-label="Side view of a sport sedan"><ellipse cx="272" cy="171" rx="270" ry="5" fill="#0b1217" opacity=".8"/><use href="#car"/></svg>
-      <div id="points" role="group" aria-label="Changes to the car"></div>
+  <section id="skills" aria-labelledby="h-skills">
+    <div class="bough left">
+      <h2 id="h-skills">Skills</h2>
+      <dl id="skill-list"></dl>
     </div>
-    <div class="road" aria-hidden="true"></div>
-  </div>
-  <div class="band under">
-    <div class="panel">
-      <p id="modtext" aria-live="polite"></p>
-      <div class="controls"><button class="btn" id="drive" type="button" aria-pressed="false">Drive</button></div>
-    </div>
-    <div><h3>On track</h3><p>I've driven it at Lime Rock Park, the road course in Lakeville, Connecticut.</p></div>
-    <div><h3>Meets and festivals</h3><p>I'm at car meets and festivals constantly. If there's a lot full of cars nearby, I'm probably in it.</p></div>
-  </div>
-</section>
+  </section>
 
-<section class="band soccer" id="soccer">
-  <div class="split">
-    <div>
-      <h2>Soccer</h2>
-      <p class="lead">I play competitive soccer.</p>
-      <h3>Brighton, since 2021</h3><p>My club is Brighton &amp; Hove Albion.</p>
-      <h3>Coaching</h3><p>I volunteer as a youth soccer coach and help out at community events.</p>
+  <section id="photography" aria-labelledby="h-photos">
+    <div class="head right rise">
+      <h2 id="h-photos">Photography</h2>
+      <p>My hobby away from the keyboard. These are pictures from my camera.</p>
     </div>
-    <div>
-      <div class="pitch" id="pitch">
-        <svg viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true"><path d="M0 330 H600 M110 330 V120 H490 V330" fill="none" stroke="#dfe6dc" stroke-opacity=".5" stroke-width="5"/><path d="M150 120V330M190 120V330M230 120V330M270 120V330M310 120V330M350 120V330M390 120V330M430 120V330M470 120V330M110 160H490M110 200H490M110 240H490M110 280H490" stroke="#dfe6dc" stroke-opacity=".13" stroke-width="1.500"/></svg>
-        <p class="score"><b id="count">0</b> <span>Best <span id="best">0</span></span></p>
-        <button id="kick" type="button" aria-label="Kick the ball"><svg viewBox="-52 -52 104 104" aria-hidden="true"><use href="#ball"/></svg></button>
-      </div>
-      <p class="hint" id="hint" role="status">Keep it up: tap the ball before it lands.</p>
-    </div>
-  </div>
-</section>
+    <figure class="mount" id="show" role="group" aria-roledescription="slideshow" aria-label="Photographs">
+      <ul id="track" tabindex="0" aria-label="Photographs, use the arrow keys to move"></ul>
+      <figcaption>
+        <button id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 11Q28 14 5 12Q12 9 17 3Q12 9 5 12Q13 15 18 21"/></svg></button>
+        <p aria-live="polite"><span id="caption"></span><small id="count"></small></p>
+        <button id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 11Q20 14 43 12Q36 9 31 3Q36 9 43 12Q35 15 30 21"/></svg></button>
+      </figcaption>
+    </figure>
+  </section>
+
+  <footer id="roots">
+    <h2 class="rise">Say hello</h2>
+    <p class="rise"><a href="https://www.linkedin.com/in/joshua-donner-1636991a9" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub</a></p>
+  </footer>
 </main>
-
-<footer class="band">
-  <p>Say hello, whether it's about code, cars or soccer.</p>
-  <div><a class="btn" href="https://www.linkedin.com/in/joshua-donner-1636991a9" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub</a></div>
-</footer>
 
 <script src="content.js"></script>
 <script src="script.js"></script>

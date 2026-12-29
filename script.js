@@ -1,128 +1,429 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const press = (buttons, on) => buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === on));
-  const { jobs, skills, projects, mods } = CONTENT;
+  const { jobs, skills, projects, photos } = CONTENT;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /* Garage light switch */
-  $("switch").onclick = () => {
-    const off = $("scene").classList.toggle("off");
-    $("switch").setAttribute("aria-pressed", !off);
-  };
-
-  /* Work: a bar scaled by months in each role, tied to the list below it */
+  /* ---------- Text, from content.js ---------- */
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const now = new Date();
-  const monthNo = (s) => {
-    if (!s) return now.getFullYear() * 12 + now.getMonth();
-    const [y, m] = s.split("-").map(Number);
-    return y * 12 + m - 1;
-  };
   const show = (s) => (s ? `${MONTHS[s.split("-")[1] - 1]} ${s.split("-")[0]}` : "present");
+  const side = (i) => (i % 2 ? "left" : "right");
 
   $("jobs").innerHTML = jobs.map((j, i) => `
-    <details${i ? "" : " open"}>
-      <summary><div><h3>${esc(j.title)}</h3><small>${esc(j.company)}, ${show(j.start)} to ${show(j.end)}. ${esc(j.stack)}</small></div></summary>
+    <article class="bough ${side(i)}">
+      <h3>${esc(j.title)}</h3>
+      <p class="meta">${esc(j.company)}, ${show(j.start)} to ${show(j.end)}</p>
+      <p class="meta">${esc(j.stack)}</p>
       <ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-    </details>`).join("");
-  $("years").innerHTML = jobs.map((j, i) => `
-    <button type="button" data-i="${i}" style="flex:${Math.max(1, monthNo(j.end) - monthNo(j.start))} 1 0"><b>${esc(j.short)}</b><span>${j.start.slice(0, 4)}</span></button>`).reverse().join("");
+    </article>`).join("");
+  $("cards").innerHTML = projects.map((p, i) => `
+    <article class="bough ${side(i)}">
+      <h3>${esc(p.name)}${p.sample ? '<span class="sample">Sample</span>' : ""}</h3>
+      <p>${esc(p.about)}</p>
+      <p class="meta">${esc(p.stack)}</p>
+      ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">View ${esc(p.name)}</a>` : ""}
+    </article>`).join("");
+  $("skill-list").innerHTML = skills.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 
-  const rows = [...$("jobs").children];
-  const bars = [...$("years").children].reverse();
-  const openJob = (n) => {
-    rows.forEach((r, i) => { r.open = i === n; });
-    press(bars, n);
+  /* ---------- Repeatable randomness, so the tree is the same on every visit ---------- */
+  const random = (seed) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  bars.forEach((b, i) => { b.onclick = () => openJob(i); });
-  rows.forEach((r, i) => {
-    r.firstElementChild.onclick = (e) => { e.preventDefault(); openJob(r.open ? -1 : i); };
+  const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x) => {
+    const i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f);
+    return hash(i) * (1 - k) + hash(i + 1) * k;
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ---------- Slideshow ---------- */
+  const landscape = (n) => {
+    const r = random(n * 97 + 5), sun = 90 + r() * 420;
+    const ridge = (base, tall, tone) => {
+      let d = `M0 400V${base}`;
+      for (let x = 0; x <= 600; x += 12) d += `L${x} ${(base - tall * noise(x / 95 + n * 31 + tone * 9) - 14 * noise(x / 17 + n)).toFixed(1)}`;
+      return `<path d="${d}V400Z" fill="url(#w${n}${tone})"/>`;
+    };
+    const fade = (t, o) => `<linearGradient id="w${n}${t}" x2="0" y2="1"><stop stop-color="#1c1915" stop-opacity="${o}"/><stop offset=".8" stop-color="#1c1915" stop-opacity="0"/></linearGradient>`;
+    return `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ink landscape standing in for a photo"><defs>${fade(1, .22)}${fade(2, .42)}${fade(3, .85)}</defs><rect width="600" height="400" fill="#e4d8bc"/><circle cx="${sun}" cy="${80 + r() * 50}" r="34" fill="#a5301d" opacity=".8"/>${ridge(230, 130, 1)}${ridge(300, 110, 2)}${ridge(380, 80, 3)}</svg>`;
+  };
+  const track = $("track");
+  let slide = -1;
+  track.innerHTML = photos.map((p, i) => `<li>${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.alt || p.caption || "")}" loading="lazy">` : landscape(i + 1)}</li>`).join("");
+  const label = () => {
+    const n = clamp(Math.round(track.scrollLeft / (track.clientWidth || 1)), 0, photos.length - 1);
+    if (n === slide) return;
+    slide = n;
+    $("caption").textContent = photos[n].caption || "";
+    $("count").textContent = `${n + 1} of ${photos.length}`;
+    $("prev").disabled = n === 0;
+    $("next").disabled = n === photos.length - 1;
+  };
+  const move = (by) => track.scrollTo({ left: clamp(slide + by, 0, photos.length - 1) * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
+  if (photos.length) {
+    track.addEventListener("scroll", label, { passive: true });
+    $("prev").onclick = () => move(-1);
+    $("next").onclick = () => move(1);
+    $("show").onkeydown = (e) => {
+      const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (by) { e.preventDefault(); move(by); }
+    };
+    label();
+  } else $("photography").hidden = true;
+
+  /* ---------- Sheets: canvases laid over the paper that scroll with the page ---------- */
+  const paper = $("paper"), TILE = 1000, INK = "#1c1915", WASH = "#a0967f";
+  let W = 0, H = 0, fine = 1;                  // fine: canvas pixels per CSS pixel
+  const canvas = (x, y, w, h, z) => {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(w * fine); c.height = Math.ceil(h * fine);
+    c.style.cssText = `left:${x}px;top:${y}px;width:${c.width / fine}px;height:${c.height / fine}px;z-index:${z}`;
+    $("ink").append(c);
+    const ctx = c.getContext("2d");
+    ctx.setTransform(fine, 0, 0, fine, -x * fine, -y * fine);
+    return ctx;
+  };
+  /* One sheet for a branch, made when it first grows */
+  const sheet = (box, z = 1) => {
+    let ctx;
+    return {
+      on: (y0, y1, paint) => paint(ctx ??= canvas(box.x, box.y, box.w, box.h, z)),
+      clear: () => ctx?.clearRect(box.x, box.y, box.w + 1, box.h + 1),
+    };
+  };
+  /* The trunk runs the whole page, so its sheet is cut into tiles */
+  const tiled = () => {
+    const tiles = [];
+    return (y0, y1, paint) => {
+      const last = Math.min(Math.ceil(H / TILE) - 1, Math.floor(y1 / TILE));
+      for (let n = clamp(Math.floor(y0 / TILE), 0, last); n <= last; n++) paint(tiles[n] ??= canvas(0, n * TILE, W, Math.min(TILE, H - n * TILE), 0));
+    };
+  };
+
+  /* ---------- Brushwork. Every stroke is { n, step(i), rewind(i) } and paints the same way each time ---------- */
+  const STEP = 3, RUN = 3;
+  const curve = (p) => {                       // smooth path through points, evenly spaced
+    const out = [{ ...p[0] }];
+    let carry = 0, px = p[0].x, py = p[0].y;
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c;
+      const cuts = Math.max(8, Math.ceil(Math.hypot(c.x - b.x, c.y - b.y)));
+      for (let k = 1; k <= cuts; k++) {
+        const t = k / cuts, u = t * t, v = u * t;
+        const at = (q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * v);
+        const x = at("x"), y = at("y");
+        carry += Math.hypot(x - px, y - py);
+        px = x; py = y;
+        if (carry >= STEP) { out.push({ x, y }); carry = 0; }
+      }
+    }
+    return out;
+  };
+
+  /* A limb: pale wash body, then bristles that run dark, dry out and catch again */
+  const limb = (on, points, width, seed, { bark, dense } = {}) => {
+    const p = curve(points), n = p.length, last = n - 1;
+    p.forEach((q, i) => {
+      const a = p[Math.max(0, i - 2)], b = p[Math.min(last, i + 2)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      q.nx = -(b.y - a.y) / l; q.ny = (b.x - a.x) / l;
+      q.w = width(i / last, q) * (0.7 + 0.42 * noise(i / 15 + seed) + 0.18 * noise(i / 3.5 + seed));
+    });
+    const r = random(seed * 13 + 7), thick = p[n >> 1].w, tip = clamp(thick * 1.3, 4, 30);
+    /* Lanes of wash go first and bristles follow, both furthest ahead in the middle,
+       so an unfinished limb ends in a brush point rather than a cut */
+    const lanes = [...Array(7)].map((_, j) => ({ u: (j - 3) / 3.5, i: 0, lead: Math.round(RUN + 4 + tip * (1 - Math.abs(j - 3) / 3.5) + r() * 3) }));
+    const count = clamp(Math.round((dense || thick) * 2.2), 6, 54);
+    const hairs = [...Array(count)].map((_, h) => {
+      const u = (h / (count - 1)) * 2 - 1;
+      return { h, u: u * (1.03 + 0.05 * hash(h + seed)), i: 0, lead: Math.round(tip * (1 - Math.abs(u)) * (0.6 + r() * 0.4)) };
+    });
+    const scales = p.map((_, i) => (bark && r() < 0.42 && i < n - 16 ? [r() * 1.3 - 0.65, 0.3 + r() * 0.35, r()] : 0));
+    const ahead = Math.max(...lanes.map((l) => l.lead)), max = Math.max(...p.map((q) => q.w));
+    const lay = (c, l) => {
+      const a = p[l.i], b = p[++l.i], bx = (b.x - a.x) * 0.4, by = (b.y - a.y) * 0.4, e = 0.16, f = l.u - e, g = l.u + e;
+      c.beginPath();
+      c.moveTo(a.x + a.nx * a.w * f - bx, a.y + a.ny * a.w * f - by); c.lineTo(b.x + b.nx * b.w * f, b.y + b.ny * b.w * f);
+      c.lineTo(b.x + b.nx * b.w * g, b.y + b.ny * b.w * g); c.lineTo(a.x + a.nx * a.w * g - bx, a.y + a.ny * a.w * g - by);
+      c.fill();
+    };
+    const drag = (c, { h, u, i }, to) => {
+      const b = p[to], k = noise(to / 16 + h * 53.7 + seed * 3), wet = noise(to / 45 + h * 0.16 + seed * 7);
+      const ink = k * 0.75 + wet * 0.75 + (b.nx * u * 0.42 + b.ny * u * 0.5) + Math.abs(u) ** 8 * 0.45 - 0.56;
+      if (ink < 0.05) return;
+      c.globalAlpha = Math.min(0.95, ink * 1.15); c.lineWidth = (b.w * 2 / count) * (0.6 + k * 0.9) + 0.25;
+      c.beginPath(); c.moveTo(p[i].x + p[i].nx * u * p[i].w, p[i].y + p[i].ny * u * p[i].w);
+      while (i++ < to) c.lineTo(p[i].x + p[i].nx * u * p[i].w, p[i].y + p[i].ny * u * p[i].w);
+      c.stroke();
+    };
+    const step = (i) => {
+      const far = p[Math.min(last, i + ahead)], near = p[Math.max(0, i - RUN - 1)], b = p[i], m = max + 8;
+      const wash = lanes.map((l) => l.i), hair = hairs.map((q) => q.i);
+      on(Math.min(near.y, far.y) - m, Math.max(near.y, far.y) + m, (c) => {
+        c.globalAlpha = 1; c.fillStyle = WASH; c.strokeStyle = INK;
+        lanes.forEach((l, j) => { for (l.i = wash[j]; l.i < Math.min(last, i + l.lead);) lay(c, l); });
+        hairs.forEach((q, j) => {
+          for (q.i = hair[j]; ;) {
+            const to = Math.min(last, q.i + RUN);
+            if (q.i >= last || to > i + q.lead) break;
+            drag(c, q, to); q.i = to;
+          }
+        });
+        if (scales[i]) {                       // pine bark: little cupped scales, set along the limb
+          const [u, s, k] = scales[i], z = b.w * s, x = b.x + b.nx * u * b.w, y = b.y + b.ny * u * b.w, tx = b.ny, ty = -b.nx;
+          const spot = (across, along) => [x + b.nx * across * z + tx * along * z, y + b.ny * across * z + ty * along * z];
+          c.globalAlpha = 0.5 + k * 0.45; c.lineWidth = 0.8 + k * b.w * 0.09; c.beginPath();
+          c.moveTo(...spot(-0.8, -0.9)); c.quadraticCurveTo(...spot(-0.6, 0.8), ...spot(0.7, 0.3 + k * 0.4)); c.stroke();
+        }
+      });
+    };
+    const rewind = (i) => { for (const l of lanes) l.i = i; for (const q of hairs) q.i = i; };   // i: a multiple of RUN
+    return { p, n, step, rewind, ahead, max };
+  };
+
+  /* A pad of pine needles: many small fans in a flat-bottomed cloud */
+  const pad = (on, x, y, wide, tall, size, seed) => {
+    const r = random(seed), n = Math.round((wide / size) * 3.6);
+    const fans = [...Array(n)].map(() => { const u = r() * 2 - 1; return { x: x + u * wide / 2, y: y - r() * tall * (1 - u * u), u }; }).sort((a, b) => a.y - b.y);
+    for (const f of fans) {
+      f.s = size * (0.75 + r() * 0.5); f.tone = 0.5 + r() * 0.42;
+      f.pins = [...Array(19)].map((_, k) => {
+        const a = -Math.PI / 2 + f.u * 0.45 + (k / 18 - 0.5) * 2.9 + (r() - 0.5) * 0.2, l = f.s * (0.65 + r() * 0.45);
+        return [Math.cos(a) * l, Math.sin(a) * l, r() < 0.55];
+      });
+    }
+    const step = (i) => {
+      const { x, y, s, tone, pins } = fans[i];
+      on(y - s - 4, y + s, (c) => {
+        c.fillStyle = c.strokeStyle = INK;
+        c.globalAlpha = 0.07; c.beginPath(); c.ellipse(x, y - s * 0.3, s * 0.95, s * 0.6, 0, 0, 7); c.fill();
+        for (const dark of [false, true]) {
+          c.globalAlpha = dark ? tone : tone * 0.45; c.lineWidth = dark ? size / 15 : size / 11;
+          c.beginPath();
+          for (const [dx, dy, d] of pins) if (d === dark) { c.moveTo(x + dx * 0.08, y + dy * 0.08); c.quadraticCurveTo(x + dx * 0.6, y + dy * 0.5, x + dx, y + dy); }
+          c.stroke();
+        }
+      });
+    };
+    return { n, step, rewind() {} };
+  };
+
+  /* A growth is a timeline of strokes on its own sheet. Forward adds the next strokes;
+     backward wipes the sheet and lays down everything up to the earlier moment */
+  const growth = (at, y, box) => {
+    const { on, clear } = sheet(box), beats = [], strokes = [];
+    let done = 0;
+    const g = {
+      at, y, box, on, t: 0, end: 0,
+      add(stroke, start, rate) {               // returns when the stroke finishes
+        strokes.push(stroke);
+        for (let i = 0; i < stroke.n; i++) beats.push({ t: start + i / rate, stroke, i });
+        return start + stroke.n / rate;
+      },
+      ready() { beats.sort((a, b) => a.t - b.t); g.end = beats[beats.length - 1].t + 1; return g; },
+      go(t) {
+        if (done && beats[done - 1].t >= t) { clear(); strokes.forEach((s) => s.rewind(0)); done = 0; }
+        for (; done < beats.length && beats[done].t < t; done++) beats[done].stroke.step(beats[done].i);
+        g.t = t;
+      },
+    };
+    return g;
+  };
+
+  /* A bough: gnarled limb, twigs rising from it, a pad of needles on each twig */
+  const bough = (at, x0, y0, x1, y1, thick, size, seed) => {
+    const r = random(seed), way = Math.sign(x1 - x0), long = Math.abs(x1 - x0), pts = [{ x: x0, y: y0 }], edge = size * 2 + thick * 2;
+    const up = Math.min(y0, y1) - size * 7 - thick, g = growth(at, y0, { x: Math.floor(Math.min(x0, x1) - edge), y: Math.floor(up), w: Math.ceil(long + edge * 2), h: Math.ceil(Math.max(y0, y1) + size * 3 + thick * 2 - up) });
+    for (let i = 1; i < 6; i++) pts.push({ x: x0 + (x1 - x0) * (i / 6 + (r() - 0.5) * 0.06), y: y0 + (y1 - y0) * Math.min(1, i / 3.2) + (i % 2 ? 1 : -1) * size * (0.2 + r() * 0.45) });
+    pts.push({ x: x1, y: y1 - size * 0.4 });
+    const main = limb(g.on, pts, (t) => (thick * (1 - t) ** 0.8 + 1.3 + thick * 0.45 * Math.max(0, 1 - t * 9)) * Math.min(1, 0.25 + t * long / (thick * 2.4)), seed);
+    const wide = clamp(long * 0.3, size * 4, size * 9), grown = g.add(main, 0, 3);
+    [0.3, 0.55, 0.8].forEach((t, i) => {
+      const k = Math.floor(main.n * (t + (r() - 0.5) * 0.08)), q = main.p[k];
+      const tx = q.x + way * size * (0.6 + r()), ty = q.y - size * (i === 1 ? 2.5 : 1.3 + r() * 0.5);
+      const twig = limb(g.on, [q, { x: q.x + way * size * 0.15, y: (q.y + ty) / 2 }, { x: tx, y: ty }, { x: tx + way * size * 0.5, y: ty - size * 0.6 }], (k) => (1 - k) * thick * 0.32 + 1, seed + i + 1);
+      g.add(pad(g.on, tx, ty + size * 0.5, wide * (0.85 + r() * 0.35), size * 1.4, size, seed + 20 + i), g.add(twig, k / 3, 1.5), 0.6);
+    });
+    g.add(pad(g.on, x1 - way * wide * 0.3, y1 - size * 0.4, wide * 0.75, size * 1.1, size, seed + 30), grown, 0.6);
+    return g.ready();
+  };
+
+  /* Roots: ridges that start inside the trunk, run down with its grain, then spread over the ground */
+  const roots = (at, trunk, ground, small) => {
+    const p = trunk.p, reach = Math.min(W * 0.45, 500), rise = small ? 90 : 170, deep = small ? 42 : 66, base = small ? 11 : 27;
+    const g = growth(at, p[at].y, { x: Math.floor(W / 2 - reach * 1.2), y: Math.floor(ground - rise - 40), w: Math.ceil(reach * 2.4), h: rise + deep + 100 });
+    const r = random(63), on = (up) => p[Math.min(trunk.n - 1, at + Math.round((rise - up) / STEP))];
+    /* k: how far out each root ends. The outer ones sit furthest back, so they go down first.
+       Each starts as a point at its own height, so no seam shows across the trunk */
+    [-1, 0.96, -0.6, 0.64, -0.2, 0.25].forEach((k, i) => {
+      const s = Math.abs(k), x = W / 2, end = ground + deep * (1 - s * 0.62), a = on(rise * (0.62 + r() * 0.36)), b = on(rise * 0.4);
+      const bend = (v) => (r() - 0.5) * deep * v, edge = 0.62 + s * 0.2;
+      const root = limb(g.on, [
+        { x: a.x - a.nx * k * a.w * 0.7, y: a.y - a.ny * k * a.w * 0.7 },
+        { x: b.x - b.nx * Math.sign(k) * b.w * edge * (0.3 + s * 0.7), y: b.y - b.ny * Math.sign(k) * b.w * edge * (0.3 + s * 0.7) },
+        { x: x + k * base * 1.7, y: ground - rise * 0.13 * s },
+        { x: x + k * (base * 1.7 + reach * 0.17), y: ground + (end - ground) * 0.5 + bend(0.12) },
+        { x: x + k * reach * 0.52, y: ground + (end - ground) * 0.62 + bend(0.4) },
+        { x: x + k * reach * 0.76, y: ground + (end - ground) * 0.95 + bend(0.4) },
+        { x: x + k * reach, y: end },
+      ], (t) => base * (0.78 - s * 0.12) * Math.min(1, t * 4.2) * (1 - t) ** 0.85 + 0.5, 900 + i * 3, { dense: base * 0.6 });
+      g.add(root, i * 3, 3);
+      const fork = (t, way, l, dip) => {    // leaves along the root's own direction, then bends away
+        const m = Math.floor(root.n * t), q = root.p[m], z = root.p[Math.min(root.n - 1, m + Math.round(l * 0.09))];
+        g.add(limb(g.on, [q, { x: z.x, y: z.y + dip * 0.12 }, { x: q.x + way * l * 0.6, y: z.y + dip * 0.7 }, { x: q.x + way * l, y: z.y + dip }], (t) => q.w * 0.62 * Math.min(1, t * 4) * (1 - t) ** 0.8 + 0.5, 950 + i * 2, { dense: q.w * 0.8 }), i * 3 + m / 3 + 4, 2.4);
+      };
+      if (s > 0.3) fork(0.52 + r() * 0.06, Math.sign(k), reach * 0.26, deep * 0.3);
+    });
+    const e = random(77), dry = [...Array(80)].map(() => ({ x: W / 2 + (e() + e() - 1) * reach * 1.05, y: ground + deep * 1.05 + e() * 20, l: 20 + e() * 90, a: 0.08 + e() * 0.22 }));
+    g.add({ n: dry.length, rewind() {}, step(i) {
+      const { x, y, l, a } = dry[i];
+      g.on(0, 0, (c) => { c.strokeStyle = INK; c.globalAlpha = a; c.lineWidth = 0.6 + a * 6; c.beginPath(); c.moveTo(x - l / 2, y); c.quadraticCurveTo(x, y - 4, x + l / 2, y + 1); c.stroke(); });
+    } }, 40, 2);
+    return g.ready();
+  };
+
+  /* Moon and far hills, laid in thin wash before the tree starts */
+  const scenery = (tall, small) => {
+    sheet({ x: 0, y: 0, w: W, h: Math.ceil(tall * 1.1) }, 0).on(0, 0, (c) => {
+      const mx = W * (small ? 0.3 : 0.36), my = tall * (small ? 0.2 : 0.27), mr = small ? 46 : 84;
+      const halo = c.createRadialGradient(mx, my, mr, mx, my, mr * 3);
+      halo.addColorStop(0, "rgb(60 50 35 / .26)"); halo.addColorStop(1, "rgb(60 50 35 / 0)");
+      c.fillStyle = halo; c.beginPath(); c.arc(mx, my, mr * 3, 0, Math.PI * 2); c.moveTo(mx + mr, my); c.arc(mx, my, mr, 0, Math.PI * 2, true); c.fill();
+      c.fillStyle = "rgb(247 238 214 / .75)"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill();
+      [[0.72, 0.3, 0.13, 3], [0.84, 0.24, 0.2, 8], [0.95, 0.16, 0.26, 14]].forEach(([base, high, dark, s]) => {
+        const g = c.createLinearGradient(0, tall * (base - high), 0, tall * (base + 0.1));
+        g.addColorStop(0, `rgb(28 25 21 / ${dark})`); g.addColorStop(1, "rgb(28 25 21 / 0)");
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, tall * (base + 0.1));
+        for (let x = 0; x <= W; x += 5) {
+          const lift = 0.2 + 0.8 * clamp((x / W - 0.25) * 1.6, 0, 1);      // low behind the name, high to the right
+          c.lineTo(x, tall * (base - high * lift * (0.2 + noise(x / (small ? 70 : 170) + s) * 0.8)) - 9 * noise(x / 19 + s));
+        }
+        c.lineTo(W, tall * (base + 0.1)); c.fill();
+      });
+    });
+  };
+
+  /* ---------- Plant the tree against the text as it is laid out now ---------- */
+  let trunk, wood, growths = [], marks = [], head = 0, offset = 0;
+  const plant = () => {
+    W = paper.clientWidth; H = paper.clientHeight; head = 0;
+    const small = matchMedia("(max-width: 760px)").matches;
+    fine = Math.min(devicePixelRatio || 1, small ? 2 : 1.5);
+    $("ink").textContent = "";
+    offset = paper.getBoundingClientRect().top + scrollY;
+    const box = (el) => {                      // offsets ignore the fade-in transform
+      let y = 0, x = 0;
+      for (let e = el; e && e !== paper; e = e.offsetParent) { y += e.offsetTop; x += e.offsetLeft; }
+      return { x, y, r: x + el.offsetWidth, b: y + el.offsetHeight };
+    };
+    const open = box($("open")).b, foot = box($("roots")).y, mid = small ? 27 : W / 2;
+    const ground = foot + (small ? 200 : 260), size = small ? 15 : 22;
+    scenery(open, small);
+
+    const path = small
+      ? [[W * 0.92, -30], [W * 0.8, open * 0.1], [W * 0.5, open * 0.24], [W * 0.17, open * 0.34], [16, open * 0.48], [12, open * 0.75]]
+      : [[W * 0.86, -40], [W * 0.8, open * 0.16], [W * 0.68, open * 0.4], [W * 0.66, open * 0.62], [W * 0.55, open * 0.86]];
+    const r = random(41);
+    for (let y = open + 60, i = 0; y < foot - 60; y += small ? 210 : 250, i++) path.push([mid + (i % 2 ? 1 : -1) * (small ? 5 : 14 + r() * 20), y]);
+    path.push(small ? [W * 0.36, foot + 50] : [mid - 12, foot + 60], [W / 2, ground - (small ? 60 : 90)], [W / 2, ground]);
+    const full = small ? 8 : 21;
+    wood = tiled();
+    trunk = limb(wood, path.map(([x, y]) => ({ x, y })), (t, q) => full * (0.85 + t * 0.5 + (q.y < open ? (1 - q.y / open) * (small ? 0.9 : 0.5) : 0)) * (1 - 0.5 * clamp((q.y - ground + 40) / 40, 0, 1)), 5, { bark: true });
+    trunk.i = 0;
+    const at = (y) => { const i = trunk.p.findIndex((q) => q.y >= y); return i < 0 ? trunk.n - 1 : i; };
+    const grow = (y, x1, y1, thick, sz, seed) => { const i = at(y), q = trunk.p[i]; growths.push(bough(i, q.x, q.y, x1, y1, thick, sz, seed)); };
+
+    growths = []; marks = [];
+    if (small) {
+      grow(open * 0.07, W * 0.2, open * 0.13, 7, 17, 300);
+      grow(open * 0.27, W * 0.95, open * 0.36, 7, 17, 340);
+    } else {
+      grow(open * 0.14, W * 0.2, open * 0.3, 17, 32, 300);
+      grow(open * 0.47, W * 0.97, open * 0.56, 12, 26, 340);
+    }
+    document.querySelectorAll(".bough").forEach((el, i) => {
+      const b = box(el), right = (b.x + b.r) / 2 > mid, drop = small ? 84 : 122;
+      grow(b.y + drop - (small ? 16 : 34), right ? b.r - 14 : b.x + 14, b.y + drop, small ? 5 : 10, size, 500 + i * 40);
+      marks.push({ y: b.y + drop - 30, el });
+    });
+    document.querySelectorAll(".rise").forEach((el) => marks.push({ y: Math.min(box(el).y + 40, ground - 5), el }));
+    growths.push(roots(at(ground - (small ? 90 : 170)), trunk, ground, small));
+  };
+
+  /* ---------- Growth follows the scroll position, down and back up ---------- */
+  const goal = () => {
+    if (still.matches) return H;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    return scrollY - offset + innerHeight * (0.76 + 0.24 * clamp(scrollY / (max || 1), 0, 1));
+  };
+  /* Take the trunk back to its first `keep` steps: wipe the tip, then repaint only the part that was cut */
+  const retract = (keep) => {
+    const { p, n, ahead, max } = trunk, m = max + 8;
+    const cut = Math.floor((p[Math.max(0, keep - 6)].y - m) * fine) / fine, foot = p[Math.min(n - 1, trunk.i + ahead)].y + m;
+    let from = Math.max(0, keep - 6);
+    while (from > 0 && p[from].y + m * 2 > cut) from--;
+    from -= from % RUN;
+    const top = p[from].y - m * 2;
+    wood(top, foot, (c) => { c.save(); c.beginPath(); c.rect(0, cut, W, H); c.clip(); c.clearRect(0, cut, W, foot - cut + 2); });
+    trunk.rewind(from);
+    for (let i = from; i < keep; i++) trunk.step(i);
+    wood(top, foot, (c) => c.restore());
+    trunk.i = keep;
+  };
+  const climb = (y) => {
+    head = y;
+    let i = trunk.i;
+    while (i < trunk.n && trunk.p[i].y <= y) i++;
+    while (i > 1 && trunk.p[i - 1].y > y) i--;
+    if (i < trunk.i) retract(i);
+    for (; trunk.i < i; trunk.i++) trunk.step(trunk.i);
+  };
+
+  let frame = 0, then = 0;
+  const tick = (now) => {
+    const pace = clamp((now - then) / 16.7, 0.5, 3), aim = goal(), top = scrollY - offset, bottom = top + innerHeight;
+    then = now; frame = 0;
+    let busy = false, stop = -Infinity;
+    for (const g of growths) {
+      if (aim < g.y && g.t) {                  // fold up twice as fast as it grew, or at once if out of sight
+        const seen = g.box.y < bottom && g.box.y + g.box.h > top;
+        g.go(seen ? Math.max(0, g.t - 2 * pace) : 0);
+        if (g.t) { busy = true; stop = Math.max(stop, g.y); }              // the trunk waits for its branch
+      } else if (aim >= g.y && trunk.i > g.at && g.t < g.end) { g.go(Math.min(g.end, g.t + pace)); busy = true; }
+    }
+    const left = aim - head, move = (Math.abs(left) * 0.05 + 3) * pace;
+    if (left > 0) climb(head + Math.min(left, move));
+    else if (left < 0) climb(Math.max(stop, aim, Math.min(head, bottom + 200) - move));
+    for (const m of marks) m.el.classList.toggle("on", aim >= m.y && (head >= m.y || m.el.classList.contains("on")));
+    if (busy || Math.abs(goal() - head) > 0.5 || growths.some((g) => aim >= g.y && trunk.i > g.at && g.t < g.end)) frame = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (trunk && !frame) { then = performance.now(); frame = requestAnimationFrame(tick); } };
+
+  const replant = () => {                      // new layout: paint what should already be there, at once
+    plant();
+    climb(goal());
+    for (const g of growths) if (trunk.i > g.at) g.go(g.end);
+    for (const m of marks) m.el.classList.toggle("on", head >= m.y);
+  };
+
+  const start = () => {
+    if (still.matches) replant(); else plant();
+    let timer;
+    new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (paper.clientWidth !== W || paper.clientHeight !== H) replant(); }, 150);
+    }).observe(paper);
+    still.addEventListener("change", replant);
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    wake();
+  };
+  document.documentElement.classList.add("grow");
+  /* Wait briefly for the typefaces, since they move the text the tree is fitted to */
+  Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1200))]).then(start).catch((e) => {
+    document.documentElement.classList.remove("grow");
+    throw e;
   });
-  openJob(0);
-
-  $("skills").innerHTML = skills.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-
-  /* Projects */
-  const samples = projects.filter((p) => p.sample).length;
-  $("samplenote").hidden = !samples;
-  if (samples !== 3 || projects.length !== 3) $("samplenote").textContent = "Cards marked “Sample” are holding a spot for real projects.";
-  $("cards").innerHTML = projects.map((p) => `
-    <li>${p.sample ? "<mark>Sample</mark>" : ""}<h3>${esc(p.name)}</h3><p>${esc(p.about)}</p><small>${esc(p.stack)}</small>
-    ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">View ${esc(p.name)}</a>` : ""}</li>`).join("");
-
-  /* Car */
-  $("points").innerHTML = mods.map((m) => `<button type="button" aria-label="${esc(m.name)}" title="${esc(m.name)}" style="left:${m.x}%;top:${m.y}%"></button>`).join("");
-  const points = [...$("points").children];
-  const showMod = (n) => {
-    press(points, n);
-    $("modtext").innerHTML = `<b>${esc(mods[n].name)}</b>${esc(mods[n].text)}`;
-  };
-  points.forEach((b, i) => { b.onclick = () => showMod(i); });
-  showMod(0);
-
-
-  $("drive").onclick = () => {
-    const on = $("stage").classList.toggle("driving");
-    $("drive").setAttribute("aria-pressed", on);
-  };
-
-  /* Keep-it-up */
-  const SIZE = 88, KEY = "keepup-best";
-  const pitch = $("pitch"), ball = $("kick");
-  let best = 0;
-  try { best = Number(localStorage.getItem(KEY)) || 0; } catch {}
-  let x = 0, y = 0, vx = 0, vy = 0, angle = 0, count = 0, playing = false, last = 0;
-  const floor = () => pitch.clientHeight * 0.868 - SIZE + 8;
-  const draw = () => {
-    ball.style.transform = `translate(${x}px,${y}px)`;
-    ball.firstElementChild.style.transform = `rotate(${angle}deg)`;
-  };
-  const rest = () => { x = (pitch.clientWidth - SIZE) / 2; y = floor(); draw(); };
-  $("best").textContent = best;
-
-  const end = () => {
-    playing = false;
-    y = floor();
-    const record = count > best;
-    if (record) {
-      best = count;
-      $("best").textContent = best;
-      try { localStorage.setItem(KEY, best); } catch {}
-    }
-    $("hint").textContent = `${count} ${count === 1 ? "touch" : "touches"}${record ? ", a new best" : ""}. Tap the ball to go again.`;
-  };
-  const gravity = () => 950 + Math.min(count, 40) * 18;   // gets a little heavier as you go
-  const step = (t) => {
-    if (!playing) return;
-    const dt = Math.min(0.032, Math.max(0, (t - last) / 1000));
-    last = t;
-    vy += gravity() * dt;
-    x += vx * dt; y += vy * dt; angle += vx * dt * 1.4;
-    const right = pitch.clientWidth - SIZE;
-    if (x < 0) { x = 0; vx = Math.abs(vx); }
-    if (x > right) { x = right; vx = -Math.abs(vx); }
-    if (y < 0) { y = 0; vy = Math.abs(vy) * 0.4; }
-    if (vy > 0 && y >= floor()) end();
-    draw();
-    if (playing) requestAnimationFrame(step);
-  };
-  const kick = (push) => {
-    if (!playing) {
-      playing = true; count = 0; last = performance.now();
-      $("hint").textContent = "Hit the left side to send it right, and the right side to send it left.";
-      requestAnimationFrame(step);
-    }
-    count++;
-    $("count").textContent = count;
-    vy = -Math.min(600, Math.sqrt(2 * gravity() * Math.max(y, 20)));   // peak at the top, never slam into it
-    vx = vx * 0.3 + push * 260;
-  };
-  ball.onpointerdown = (e) => {
-    if (e.button) return;
-    const r = ball.getBoundingClientRect();
-    kick((r.left + r.width / 2 - e.clientX) / (r.width / 2));
-  };
-  /* Enter and Space arrive as clicks with detail 0; real taps were handled above */
-  ball.onclick = (e) => { if (!e.detail) kick(Math.random() - 0.5); };
-  new ResizeObserver(() => { if (!playing) rest(); }).observe(pitch);
 }
