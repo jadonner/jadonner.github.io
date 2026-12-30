@@ -45,22 +45,16 @@ section, footer { position: relative; padding: 0 var(--side); }
 .right { margin-left: auto; }
 .head p { margin-top: 14px; font-size: 20px; line-height: 1.5; max-width: 27em; }
 .bough { padding-top: var(--bough); }
-#work { padding-top: 90px; }
-#jobs .bough { margin-top: -150px; }
-#cards .bough { margin-top: -56px; }
-#work .head + div > :first-child, #projects .head + div > :first-child { margin-top: -190px; }
+#into { padding-top: 90px; }
+.entries .bough { margin-top: -56px; }
+.entries .bough:first-child { margin-top: -190px; }
 #projects { padding-top: 120px; }
 #skills { margin-top: 14px; }
 #photography { margin-top: -170px; }
 
 .meta { margin-top: 6px; color: var(--soft); font-size: 16px; }
-.bough h3 + .meta { font-weight: 700; }
-.bough li { margin-top: 9px; }
-.bough ul { list-style: none; margin-top: 14px; }
-.bough li { padding-left: 24px; position: relative; }
-.bough li::before { content: ""; position: absolute; left: 0; top: .72em; width: 13px; height: 5px; background: var(--ink); border-radius: 80% 20% 60% 40%; rotate: -14deg; }
-.bough h3 + p:not(.meta) { margin-top: 8px; }
-.sample { margin-left: 12px; padding: 2px 8px; border: 1.5px solid var(--seal); border-radius: 4px 6px 3px 5px; color: var(--seal); font: 700 14px/1.3 "Zen Kaku Gothic New", system-ui, sans-serif; letter-spacing: 0; word-spacing: 0; vertical-align: middle; white-space: nowrap; }
+.bough h3 + p { margin-top: 8px; max-width: 32em; }
+.tag { margin-left: 12px; padding: 2px 8px; border: 1.5px solid var(--seal); border-radius: 4px 6px 3px 5px; color: var(--seal); font: 700 14px/1.3 "Zen Kaku Gothic New", system-ui, sans-serif; letter-spacing: 0; word-spacing: 0; vertical-align: middle; white-space: nowrap; }
 dl { margin-top: 18px; }
 dt { font: 23px/1.2 var(--brush); margin-top: 16px; }
 dd { margin-top: 3px; }
@@ -75,14 +69,37 @@ dd { margin-top: 3px; }
 #track::-webkit-scrollbar { display: none; }
 #track li { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; aspect-ratio: 3 / 2; }
 #track img, #track svg { display: block; width: 100%; height: 100%; object-fit: contain; }
-#track img { background: #14110d; }
+#track img { background: #14110d; cursor: zoom-in; }
 figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 0 12px; text-align: center; }
 figcaption span { display: block; font: 22px/1.25 var(--brush); }
 figcaption small { font-size: 15px; color: #c9c0a8; }
-.mount button { flex: none; width: 72px; height: 48px; padding: 8px 10px; border: 0; background: none; color: inherit; cursor: pointer; transition: opacity .2s; }
-.mount button:focus-visible { outline-color: #efe5cc; outline-offset: 0; }
-.mount button:disabled { opacity: .25; cursor: default; }
-.mount button svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.arrow { flex: none; width: 72px; height: 48px; padding: 8px 10px; border: 0; background: none; color: inherit; cursor: pointer; transition: opacity .2s; }
+.mount button:focus-visible, #viewer :focus-visible { outline-color: #efe5cc; outline-offset: 0; }
+.arrow:disabled { opacity: .25; cursor: default; }
+.full { min-height: 44px; padding: 6px 16px; border: 1.5px solid rgb(239 229 204 / .55); border-radius: 5px 7px 4px 6px; background: none; color: inherit; font: inherit; font-size: 16px; cursor: pointer; }
+.full:hover { background: #efe5cc; color: var(--mount); }
+figcaption .full { margin-top: 10px; }
+[hidden] { display: none !important; }
+.arrow svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the full-size viewer */
+#viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #14110d; color: #efe5cc; overflow: hidden; }
+#viewer[open] { display: flex; flex-direction: column; }
+#viewer::backdrop { background: #14110d; }
+#viewer #stage:focus-visible { outline: none; }
+#stage { flex: 1; display: flex; min-height: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain; user-select: none; }
+#big { display: block; margin: auto; max-width: 100%; max-height: 100%; cursor: zoom-in; }
+#stage:not(.in) #big { width: 100%; height: 100%; object-fit: contain; }
+#stage.in { overflow: auto; touch-action: pan-x pan-y; }
+#stage.in #big { flex: none; max-width: none; max-height: none; height: auto; cursor: grab; }
+#stage.in #big:active { cursor: grabbing; }
+.bar { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); text-align: center; }
+.bar p { width: 300px; }
+.bar span { display: block; font: 22px/1.25 var(--brush); }
+.bar small { font-size: 15px; color: #c9c0a8; }
+.tools { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; display: flex; gap: 10px; }
+.tools .full { background: rgb(20 17 13 / .75); }
+.tools .full:hover { background: #efe5cc; }
 
 footer { padding-top: 400px; padding-bottom: 90px; text-align: center; }
 footer p { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 36px; margin-top: 14px; font-size: 20px; }
@@ -99,13 +116,23 @@ footer a { padding: 8px 0; }
   .head, .bough { width: 100%; }
   .open { padding-left: 46px; }
   .open p, .head p { font-size: 18px; }
-  #work { padding-top: 40px; }
-  #work .bough, #projects .bough, #work .head + div > :first-child, #projects .head + div > :first-child { margin-top: 14px; }
+  #into { padding-top: 40px; }
+  .entries .bough, .entries .bough:first-child { margin-top: 14px; }
   #projects, #photography { padding-top: 84px; margin-top: 0; }
   #skills { margin-top: 14px; }
   .mount { margin-top: 40px; }
   .mount::before, .mount::after { left: -6px; right: -6px; }
-  .mount button { width: 48px; padding: 8px 4px; }
+  .arrow { width: 48px; padding: 8px 4px; }
+  /* caption gets its own full-width line, so its height never changes between photos */
+  figcaption { display: grid; grid-template-columns: auto 1fr auto; }
+  figcaption div { display: contents; }
+  figcaption p { grid-area: 1 / 1 / 2 / 4; }
+  figcaption span { font-size: min(18px, 4.5vw); white-space: nowrap; }
+  figcaption .full { grid-area: 2 / 2; margin: 0; justify-self: center; }
+  #prev { grid-area: 2 / 1; }
+  #next { grid-area: 2 / 3; }
+  .bar p { width: 230px; }
+  .bar span { font-size: 18px; }
   footer { padding-top: 330px; }
 }
 @media (prefers-reduced-motion: reduce) {

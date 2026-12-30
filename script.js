@@ -1,26 +1,22 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const { jobs, skills, projects, photos } = CONTENT;
+  const { interests, skills, projects, photos } = CONTENT;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Text, from content.js ---------- */
-  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const show = (s) => (s ? `${MONTHS[s.split("-")[1] - 1]} ${s.split("-")[0]}` : "present");
   const side = (i) => (i % 2 ? "left" : "right");
 
-  $("jobs").innerHTML = jobs.map((j, i) => `
+  $("interests").innerHTML = interests.map((t, i) => `
     <article class="bough ${side(i)}">
-      <h3>${esc(j.title)}</h3>
-      <p class="meta">${esc(j.company)}, ${show(j.start)} to ${show(j.end)}</p>
-      <p class="meta">${esc(j.stack)}</p>
-      <ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+      <h3>${esc(t.name)}</h3>
+      <p>${esc(t.text)}</p>
     </article>`).join("");
   $("cards").innerHTML = projects.map((p, i) => `
     <article class="bough ${side(i)}">
-      <h3>${esc(p.name)}${p.sample ? '<span class="sample">Sample</span>' : ""}</h3>
+      <h3>${esc(p.name)}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</h3>
       <p>${esc(p.about)}</p>
-      <p class="meta">${esc(p.stack)}</p>
+      ${p.stack ? `<p class="meta">${esc(p.stack)}</p>` : ""}
       ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">View ${esc(p.name)}</a>` : ""}
     </article>`).join("");
   $("skill-list").innerHTML = skills.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
@@ -52,15 +48,18 @@
   };
   const track = $("track");
   let slide = -1;
-  track.innerHTML = photos.map((p, i) => `<li>${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.alt || p.caption || "")}" loading="lazy">` : landscape(i + 1)}</li>`).join("");
+  /* A disabled button swallows key presses, so hand its focus on before switching it off */
+  const allow = (button, ok, next) => { if (!ok && document.activeElement === button) next.focus({ preventScroll: true }); button.disabled = !ok; };
+  track.innerHTML = photos.map((p, i) => `<li>${p.src ? `<img src="${esc(p.web || p.src)}" alt="${esc(p.alt || p.caption || "")}" loading="lazy">` : landscape(i + 1)}</li>`).join("");
   const label = () => {
     const n = clamp(Math.round(track.scrollLeft / (track.clientWidth || 1)), 0, photos.length - 1);
     if (n === slide) return;
     slide = n;
     $("caption").textContent = photos[n].caption || "";
     $("count").textContent = `${n + 1} of ${photos.length}`;
-    $("prev").disabled = n === 0;
-    $("next").disabled = n === photos.length - 1;
+    allow($("prev"), n > 0, track);
+    allow($("next"), n < photos.length - 1, track);
+    $("full").hidden = !photos[n].src;
   };
   const move = (by) => track.scrollTo({ left: clamp(slide + by, 0, photos.length - 1) * track.clientWidth, behavior: still.matches ? "auto" : "smooth" });
   if (photos.length) {
@@ -73,6 +72,68 @@
     };
     label();
   } else $("photography").hidden = true;
+
+  /* ---------- Full-size viewer: shows the slideshow copy at once, then swaps in the original ---------- */
+  const viewer = $("viewer"), stage = $("stage"), big = $("big");
+  let seen = 0, press = null;
+  const zoom = (x = stage.clientWidth / 2, y = stage.clientHeight / 2) => {
+    const on = !stage.classList.contains("in"), r = big.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const u = clamp((x - r.left) / r.width, 0, 1), v = clamp((y - r.top) / r.height, 0, 1);
+    stage.classList.toggle("in", on);
+    big.style.width = on ? `${Math.max(r.width * 2, big.naturalWidth / devicePixelRatio)}px` : "";    // one photo pixel per screen pixel, or at least double
+    $("zoom").textContent = on ? "Zoom out" : "Zoom in";
+    $("zoom").setAttribute("aria-pressed", on);
+    if (on) stage.scrollTo({ left: u * big.offsetWidth - (x - s.left), top: v * big.offsetHeight - (y - s.top), behavior: "instant" });
+  };
+  const view = (n) => {
+    const p = photos[n];
+    if (!p?.src) return;
+    if (stage.classList.contains("in")) zoom();
+    seen = n;
+    big.src = p.web || p.src;
+    big.alt = p.alt || p.caption || "";
+    $("v-caption").textContent = p.caption || "";
+    const count = `${n + 1} of ${photos.length}`, done = () => { if (seen === n) $("v-count").textContent = count; };
+    allow($("v-prev"), !!photos[n - 1]?.src, stage);
+    allow($("v-next"), !!photos[n + 1]?.src, stage);
+    if (p.web) {
+      $("v-count").textContent = `${count}, loading full size`;
+      const full = new Image();
+      full.src = p.src;
+      full.decode().then(() => { if (seen === n) big.src = full.src; }).catch(() => {}).then(done);
+    } else done();
+    track.scrollTo({ left: n * track.clientWidth, behavior: "instant" });      // the slideshow follows along
+  };
+  const open = () => { if (photos[slide]?.src) { viewer.showModal(); view(slide); } };
+  $("full").onclick = open;
+  track.onclick = (e) => { if (e.target.tagName === "IMG") open(); };
+  $("v-prev").onclick = () => view(seen - 1);
+  $("v-next").onclick = () => view(seen + 1);
+  $("zoom").onclick = () => zoom();
+  $("close").onclick = () => viewer.close();
+  viewer.onclose = () => { if (stage.classList.contains("in")) zoom(); $("full").focus({ preventScroll: true }); };
+  viewer.onkeydown = (e) => {
+    const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] || [];
+    if (x === undefined) return;
+    e.preventDefault();
+    if (stage.classList.contains("in")) stage.scrollBy(x * 120, y * 120);
+    else if (x) view(seen + x);
+  };
+  /* Click or tap to zoom, drag to look around, swipe to change photo */
+  stage.onpointerdown = (e) => { press = e.button ? null : { x: e.clientX, y: e.clientY, left: stage.scrollLeft, top: stage.scrollTop }; };
+  stage.onpointermove = (e) => {
+    if (!press || e.pointerType !== "mouse" || !e.buttons) return;
+    stage.scrollTo({ left: press.left - e.clientX + press.x, top: press.top - e.clientY + press.y, behavior: "instant" });
+  };
+  stage.onpointercancel = () => { press = null; };                              // the browser took over to scroll
+  stage.onpointerup = (e) => {
+    if (!press) return;
+    const dx = e.clientX - press.x, far = Math.hypot(dx, e.clientY - press.y) > 6;
+    press = null;
+    if (!far) { if (e.target === big) zoom(e.clientX, e.clientY); else viewer.close(); }
+    else if (!stage.classList.contains("in") && Math.abs(dx) > 50) view(seen - Math.sign(dx));
+  };
+  viewer.addEventListener("wheel", (e) => { if (!stage.classList.contains("in")) e.preventDefault(); }, { passive: false });
 
   /* ---------- Sheets: canvases laid over the paper that scroll with the page ---------- */
   const paper = $("paper"), TILE = 1000, INK = "#1c1915", WASH = "#a0967f";

@@ -3,42 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Joshua Donner</title>
-<meta name="description" content="Joshua Donner is a senior software engineer in New York who builds financial systems and takes photographs.">
+<title>Hi, I'm Josh</title>
+<meta name="description" content="I'm a software engineer in NY who likes scripting, electronics, PCs, cars and photography.">
 <meta name="theme-color" content="#2f3a40">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a5301d'/%3E%3Cpath d='M12 7v13q0 5-5 4M17 8v16q9 0 9-8t-9-8' fill='none' stroke='%23efe4c9' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- text= asks for Latin letters only, so these Japanese typefaces stay a few KB each -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20.%2C%3A%3B!%3F%27%22()%2F%26%23%2B-%40%25%24%E2%80%99%E2%80%9C%E2%80%9D%E2%80%93%C3%A9">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#into">Skip past the intro</a>
 
 <main id="paper">
   <div id="ink" aria-hidden="true"></div>
 
   <section class="open" id="open">
-    <h1>Joshua Donner</h1>
-    <p>Senior software engineer in New York. I build financial systems, and take photographs when I'm not.</p>
-    <span class="seal" aria-hidden="true">JD</span>
+    <h1>Hi, I'm Josh</h1>
+    <p>I'm a software engineer in NY who likes scripting, electronics, gaming, cars and photography.</p>
   </section>
 
-  <section id="work" aria-labelledby="h-work">
+  <section id="into" aria-labelledby="h-into">
     <div class="head left rise">
-      <h2 id="h-work">Work</h2>
-      <p>I lead the financials workstream of the NY DMV's modernization, replacing a 20 to 30-year-old system that manages hundreds of millions of dollars a year.</p>
+      <h2 id="h-into">What I’m into</h2>
+      <p>I write software for a living. This is the stuff I'd be doing anyway.</p>
     </div>
-    <div id="jobs"></div>
+    <div class="entries" id="interests"></div>
   </section>
 
   <section id="projects" aria-labelledby="h-projects">
     <div class="head left rise">
       <h2 id="h-projects">Projects</h2>
-      <p>Things I've made outside of work. More of my code is on <a href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub</a>.</p>
+      <!-- <p>Check out my <a href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub!</a></p> -->
     </div>
-    <div id="cards"></div>
+    <div class="entries" id="cards"></div>
   </section>
 
   <section id="skills" aria-labelledby="h-skills">
@@ -50,24 +48,37 @@
 
   <section id="photography" aria-labelledby="h-photos">
     <div class="head right rise">
-      <h2 id="h-photos">Photography</h2>
-      <p>My hobby away from the keyboard. These are pictures from my camera.</p>
+      <h2 id="h-photos">Photos</h2>
+      <p>A collection of animal pictures I have collected over my years of travel and exploring the world.</p>
     </div>
     <figure class="mount" id="show" role="group" aria-roledescription="slideshow" aria-label="Photographs">
       <ul id="track" tabindex="0" aria-label="Photographs, use the arrow keys to move"></ul>
       <figcaption>
-        <button id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 11Q28 14 5 12Q12 9 17 3Q12 9 5 12Q13 15 18 21"/></svg></button>
-        <p aria-live="polite"><span id="caption"></span><small id="count"></small></p>
-        <button id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 11Q20 14 43 12Q36 9 31 3Q36 9 43 12Q35 15 30 21"/></svg></button>
+        <button class="arrow" id="prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 11Q28 14 5 12Q12 9 17 3Q12 9 5 12Q13 15 18 21"/></svg></button>
+        <div>
+          <p aria-live="polite"><span id="caption"></span><small id="count"></small></p>
+          <button class="full" id="full" type="button">View full size</button>
+        </div>
+        <button class="arrow" id="next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 11Q20 14 43 12Q36 9 31 3Q36 9 43 12Q35 15 30 21"/></svg></button>
       </figcaption>
     </figure>
   </section>
 
   <footer id="roots">
-    <h2 class="rise">Say hello</h2>
+    <h2 class="rise">It's great to meet you! Come say hello :-)</h2>
     <p class="rise"><a href="https://www.linkedin.com/in/joshua-donner-1636991a9" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/jadonner" target="_blank" rel="noopener">GitHub</a></p>
   </footer>
 </main>
+
+<dialog id="viewer" aria-label="Full-size photo">
+  <div id="stage" tabindex="0" autofocus><img id="big" alt="" draggable="false"></div>
+  <div class="bar">
+    <button class="arrow" id="v-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 11Q28 14 5 12Q12 9 17 3Q12 9 5 12Q13 15 18 21"/></svg></button>
+    <p aria-live="polite"><span id="v-caption"></span><small id="v-count"></small></p>
+    <button class="arrow" id="v-next" type="button" aria-label="Next photo"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 11Q20 14 43 12Q36 9 31 3Q36 9 43 12Q35 15 30 21"/></svg></button>
+  </div>
+  <div class="tools"><button class="full" id="zoom" type="button" aria-pressed="false">Zoom in</button><button class="full" id="close" type="button">Close</button></div>
+</dialog>
 
 <script src="content.js"></script>
 <script src="script.js"></script>
