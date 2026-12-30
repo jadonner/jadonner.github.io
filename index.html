@@ -4,13 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hi, I'm Josh</title>
-<meta name="description" content="I'm a software engineer in NY who likes scripting, electronics, PCs, cars and photography.">
-<meta name="theme-color" content="#2f3a40">
+<meta name="description" content="I'm a software engineer in NY.">
+<meta name="theme-color" content="#26332b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a5301d'/%3E%3Cpath d='M12 7v13q0 5-5 4M17 8v16q9 0 9-8t-9-8' fill='none' stroke='%23efe4c9' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20.%2C%3A%3B!%3F%27%22()%2F%26%23%2B-%40%25%24%E2%80%99%E2%80%9C%E2%80%9D%E2%80%93%C3%A9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;700&display=block&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20.%2C%3A%3B!%3F%27%22()%2F%26%23%2B-%40%25%24%E2%80%99%E2%80%9C%E2%80%9D%E2%80%93%C3%A9">
 <link rel="stylesheet" href="styles.css">
+<script>
+  /* Hide what the tree reveals before anything is painted, and show it all if a script fails */
+  document.documentElement.classList.add("grow");
+  const showAll = (e) => { if (e.target === window || e.target.tagName === "SCRIPT") document.documentElement.classList.remove("grow"); };
+  addEventListener("error", showAll, true);
+</script>
 </head>
 <body>
 <a class="skip" href="#into">Skip past the intro</a>
@@ -19,14 +25,14 @@
   <div id="ink" aria-hidden="true"></div>
 
   <section class="open" id="open">
-    <h1>Hi, I'm Josh</h1>
-    <p>I'm a software engineer in NY who likes scripting, electronics, gaming, cars and photography.</p>
+    <h1>Hi, I’m Josh</h1>
+    <p>I’m a software engineer in NY who likes tech, gaming, cars, photography, and a few too many expensive hobbies.</p>
   </section>
 
   <section id="into" aria-labelledby="h-into">
     <div class="head left rise">
       <h2 id="h-into">What I’m into</h2>
-      <p>I write software for a living. This is the stuff I'd be doing anyway. I'm big into all things outdoors which is why I choose this theme, but sometimes I prefer not to touch grass. I hack, I game, I tinker, and I have plenty of other destructively expensive hobbies...</p>
+      <p>I write software for a living. This is the stuff I’d be doing anyway. I’m big into all things outdoors which is why I choose this theme, but sometimes I prefer not to touch grass. I hack, I game, I tinker, and like I said above, I have plenty of other destructively expensive hobbies...</p>
     </div>
     <div class="entries" id="interests"></div>
   </section>

@@ -4,16 +4,21 @@
   --ink: #1c1915;
   --soft: #4a4235;
   --seal: #a5301d;
-  --mount: #2f3a40;
+  --mount: #26332b;
+  /* the silk around the scroll: rows of faint waves. The %23 color in it is --mount again */
+  --silk: var(--mount) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cdefs%3E%3Cg id='w' fill='%2326332b' stroke='%23efe5cc' stroke-opacity='.08'%3E%3Ccircle r='19.5'/%3E%3Ccircle r='13'/%3E%3Ccircle r='6.5'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23w' x='0' y='0'/%3E%3Cuse href='%23w' x='40' y='0'/%3E%3Cuse href='%23w' x='20' y='10'/%3E%3Cuse href='%23w' x='0' y='20'/%3E%3Cuse href='%23w' x='40' y='20'/%3E%3Cuse href='%23w' x='20' y='30'/%3E%3Cuse href='%23w' x='0' y='40'/%3E%3Cuse href='%23w' x='40' y='40'/%3E%3C/svg%3E") 0 0 / 40px 20px;
   --brush: "Yuji Syuku", "Palatino Linotype", Georgia, serif;
+  --text: "Zen Kaku Gothic New", system-ui, sans-serif;
   --bough: 164px;            /* room above each entry for its branch */
   --gap: 88px;               /* clear space either side of the trunk */
   --side: clamp(28px, 5vw, 72px);
 }
+/* script.js adds .plain when the typefaces are too slow, so they can't arrive late and move everything */
+.plain { --brush: "Palatino Linotype", Georgia, serif; --text: system-ui, sans-serif; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color: var(--ink); font: 17px/1.65 "Zen Kaku Gothic New", system-ui, sans-serif; overflow-x: clip;
-  background: var(--mount) repeating-conic-gradient(from 45deg, rgb(255 255 255 / .035) 0 25%, transparent 0 50%) 0 0 / 14px 14px; }
+body { margin: 0; color: var(--ink); font: 17px/1.65 var(--text); overflow-x: clip;
+  background: var(--silk); }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2, h3 { font-family: var(--brush); font-weight: 400; line-height: 1.1; letter-spacing: -.055em; word-spacing: .12em; text-wrap: balance; }
 h1 { font-size: clamp(50px, 7.4vw, 104px); line-height: .98; letter-spacing: -.09em; }
@@ -54,13 +59,13 @@ section, footer { position: relative; padding: 0 var(--side); }
 
 .meta { margin-top: 6px; color: var(--soft); font-size: 16px; }
 .bough h3 + p { margin-top: 8px; max-width: 32em; }
-.tag { margin-left: 12px; padding: 2px 8px; border: 1.5px solid var(--seal); border-radius: 4px 6px 3px 5px; color: var(--seal); font: 700 14px/1.3 "Zen Kaku Gothic New", system-ui, sans-serif; letter-spacing: 0; word-spacing: 0; vertical-align: middle; white-space: nowrap; }
+.tag { margin-left: 12px; padding: 2px 8px; border: 1.5px solid var(--seal); border-radius: 4px 6px 3px 5px; color: var(--seal); font: 700 14px/1.3 var(--text); letter-spacing: 0; word-spacing: 0; vertical-align: middle; white-space: nowrap; }
 dl { margin-top: 18px; }
 dt { font: 23px/1.2 var(--brush); margin-top: 16px; }
 dd { margin-top: 3px; }
 
 /* the slideshow is a painting hung in front of the trunk */
-.mount { position: relative; max-width: 940px; margin: 96px auto 0; padding: clamp(26px, 5vw, 58px) clamp(10px, 3vw, 34px) 20px; color: #efe5cc; background: var(--mount) repeating-conic-gradient(from 45deg, rgb(255 255 255 / .04) 0 25%, transparent 0 50%) 0 0 / 14px 14px; box-shadow: 0 18px 30px -10px rgb(40 28 10 / .55); }
+.mount { position: relative; max-width: 940px; margin: 96px auto 0; padding: clamp(26px, 5vw, 58px) clamp(10px, 3vw, 34px) 20px; color: #efe5cc; background: var(--silk); box-shadow: 0 18px 30px -10px rgb(40 28 10 / .55); }
 .mount::before, .mount::after { content: ""; display: block; height: 16px; background: linear-gradient(#64452c, #20150d); }
 .mount::before, .mount::after { position: absolute; left: -12px; right: -12px; }
 .mount::before { top: -8px; }
@@ -110,7 +115,7 @@ figcaption .full { margin-top: 10px; }
 #player-toggle svg { width: 30px; }
 #player-toggle ellipse { fill: currentColor; }
 #player-toggle:focus-visible { box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4.5px rgb(240 229 203 / .75), 0 0 0 9px var(--ink); }
-#player-panel { width: 288px; padding: 18px 18px 16px; color: #efe5cc; border: solid #64452c; border-width: 7px 0; background: var(--mount) repeating-conic-gradient(from 45deg, rgb(255 255 255 / .04) 0 25%, transparent 0 50%) 0 0 / 14px 14px; box-shadow: 0 0 0 1.5px #a48d58, 0 12px 24px -6px rgb(40 28 10 / .6); }
+#player-panel { width: 288px; padding: 18px 18px 16px; color: #efe5cc; border: solid #64452c; border-width: 7px 0; background: var(--silk); box-shadow: 0 0 0 1.5px #a48d58, 0 12px 24px -6px rgb(40 28 10 / .6); }
 /* the song showing is a button, and the remaining songs open above it so nothing under the pointer moves */
 #picker { display: flex; flex-direction: column-reverse; }
 #pick { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 62px; padding: 8px 12px; border: 1.5px solid rgb(239 229 204 / .55); border-radius: 5px 7px 4px 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s; }

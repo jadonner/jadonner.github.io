@@ -572,11 +572,13 @@
   };
   const wake = () => { if (trunk && !frame) { then = performance.now(); frame = requestAnimationFrame(tick); } };
 
-  const replant = () => {                      // new layout: paint what should already be there, at once
+  /* New layout: paint what should already be there, at once. If the tree was still growing, carry on from the same point */
+  const replant = () => {
+    const midway = frame && !still.matches, reached = head, grown = growths.map((g) => g.t / g.end);
     plant();
-    climb(goal());
-    for (const g of growths) if (trunk.i > g.at) g.go(g.end);
-    for (const m of marks) m.el.classList.toggle("on", head >= m.y);
+    climb(midway ? Math.min(goal(), reached) : goal());
+    growths.forEach((g, i) => { if (trunk.i > g.at) g.go(g.end * (midway ? grown[i] ?? 1 : 1)); });
+    if (!midway) for (const m of marks) m.el.classList.toggle("on", head >= m.y);
   };
 
   const start = () => {
@@ -591,9 +593,15 @@
     addEventListener("resize", wake);
     wake();
   };
-  document.documentElement.classList.add("grow");
-  /* Wait briefly for the typefaces, since they move the text the tree is fitted to */
-  Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 1200))]).then(start).catch((e) => {
+  removeEventListener("error", showAll, true); // from index.html: this far down, the page works
+  /* Wait for the typefaces, since they move the text the tree is fitted to. The text itself stays
+     blank for about as long (display=block in index.html), so both arrive together.
+     Typefaces slower than that sit this visit out, and the browser has them ready for the next one */
+  const faces = ['400 20px "Yuji Syuku"', '400 20px "Zen Kaku Gothic New"', '700 20px "Zen Kaku Gothic New"'].map((f) => document.fonts.load(f));
+  Promise.race([Promise.allSettled(faces).then(() => document.fonts.ready), new Promise((late) => setTimeout(late, 3000, true))]).then((late) => {
+    if (late === true) document.documentElement.classList.add("plain");
+    start();
+  }).catch((e) => {
     document.documentElement.classList.remove("grow");
     throw e;
   });

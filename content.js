@@ -1,4 +1,3 @@
-/* This is the file to edit. Everything the page lists comes from here. */
 const CONTENT = {
   /* One branch grows for each of these. */
   interests: [
@@ -8,9 +7,6 @@ const CONTENT = {
     { name: "Car maintenance", text: "I drive an Elantra N and like working on it. I do all my basic maintenance and fluid changes myself. So far it has a custom intake, some custom electrical work, software mods, and a few cosmetic changes." },
   ],
 
-  /* One branch grows for each project too. `tag`, `stack` and `link` are optional, like this:
-     { name: "Name", about: "What it is.", tag: "In progress", stack: "C#, SQL", link: "https://..." },
-     To link words inside `about`, write [the words](https://...). */
   projects: [
     { name: "Home lab", about: "I have a home lab with ~10 TB of storage at home for my documents, family photos and apps." },
     { name: "Raspberry Pis", about: "A couple of Pi projects running around the house, including a custom Pi-hole setup that blocks ads on the whole network." },
@@ -20,9 +16,9 @@ const CONTENT = {
 
   skills: [
     ["Education", "University at Buffalo, B.S. Computer Science, minor in Math, graduated May 2023"],
-    ["Languages", "C#, SQL, Python, C, C++, Scala, JavaScript, HTML/CSS"],
-    ["Platforms and data", ".NET, ASP.NET, AWS, PostgreSQL, SQL Server"],
-    ["Tools", "Claude Code, Codex, Copilot, Visual Studio, IntelliJ, Git/GitHub"],
+    ["Languages", "C#, SQL, Python, C++, Scala, JavaScript, HTML/CSS, and more"],
+    ["Platforms and data", ".NET, ASP.NET, AWS, PostgreSQL, SQL Server, and more"],
+    ["Tools", "Claude Code, Codex, Copilot, Visual Studio, IntelliJ, Git/GitHub, and more"],
   ],
 
   /* The music player in the corner. `volume` is where the slider starts, from 0 to 100.
@@ -40,8 +36,7 @@ const CONTENT = {
   },
 
   /* `src` is the full-size photo, loaded only when someone opens it.
-     `web` is a smaller copy for the slideshow. Leave it out and `src` is used for both.
-     `alt` describes the picture for people who can't see it. */
+     `web` is a smaller copy for the slideshow. Leave it out and `src` is used for both.*/
   photos: [
     { src: "photos/DSC_0256.JPG", web: "photos/web/DSC_0256.jpg", caption: "Northern cardinal", alt: "Bright red male cardinal on a branch against a blue sky. Why are you looking so closely at my alt captions? ಥ_ಥ" },
     { src: "photos/DSC_0065.JPG", web: "photos/web/DSC_0065.jpg", caption: "Red squirrel", alt: "Red squirrel crouched on a branch. " },
