@@ -4,7 +4,7 @@ An ink pine on a hanging scroll. It paints itself as you scroll down and folds b
 
 ## Editing
 - **Interests, projects, skills and photos:** `content.js`. The tree grows one branch per interest and project, so adding or removing entries just works.
-- **Song in the corner player:** `song` in `content.js`, with the file in `music/`. Remove the entry to remove the player.
+- **Songs in the corner player:** `music` in `content.js`, with the files in `music/`. The first song shows when the page opens and the rest go in the dropdown. Remove the entry to remove the player.
 - **Opening line, section intros and contact links:** `index.html`.
 - **Colors and spacing:** the variables at the top of `styles.css`.
 

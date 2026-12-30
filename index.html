@@ -26,7 +26,7 @@
   <section id="into" aria-labelledby="h-into">
     <div class="head left rise">
       <h2 id="h-into">What I’m into</h2>
-      <p>I write software for a living. This is the stuff I'd be doing anyway.</p>
+      <p>I write software for a living. This is the stuff I'd be doing anyway. I'm big into all things outdoors which is why I choose this theme, but sometimes I prefer not to touch grass. I hack, I game, I tinker, and I have plenty of other destructively expensive hobbies...</p>
     </div>
     <div class="entries" id="interests"></div>
   </section>
@@ -49,7 +49,7 @@
   <section id="photography" aria-labelledby="h-photos">
     <div class="head right rise">
       <h2 id="h-photos">Photos</h2>
-      <p>A collection of animal pictures I have collected over my years of travel and exploring the world.</p>
+      <p>A collection of animal pictures I have collected over my years of travel and exploring the world captured through my humble Nikon D40.</p>
     </div>
     <figure class="mount" id="show" role="group" aria-roledescription="slideshow" aria-label="Photographs">
       <ul id="track" tabindex="0" aria-label="Photographs, use the arrow keys to move"></ul>
@@ -72,7 +72,10 @@
 
 <aside id="player" aria-label="Music player" hidden>
   <div id="player-panel" hidden>
-    <p><span id="song"></span><small id="artist"></small></p>
+    <div id="picker">
+      <button id="pick" type="button" aria-expanded="false" aria-controls="songs"><span><span id="song"></span><small id="artist"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15Q9 12.5 12 8.5Q15 12.5 19 15"/></svg></button>
+      <div id="songs"><ul aria-label="More songs"></ul></div>
+    </div>
     <div class="controls">
       <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4Q14 7 20 12Q13 16 7 20Q8 12 7 4Z"/><path class="stop" d="M8 4Q9 12 8 20M16 4Q15 12 16 20"/></svg></button>
       <label id="loudness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10ZM15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/></svg><span id="branch"><input id="volume" type="range" min="0" max="100" aria-label="Volume"></span></label>

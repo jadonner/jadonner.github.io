@@ -1,7 +1,9 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const { interests, skills, projects, photos, song } = CONTENT;
+  /* Escaped text, with [words](https://...) turned into links */
+  const linked = (s) => esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const { interests, skills, projects, photos, music } = CONTENT;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Text, from content.js ---------- */
@@ -15,7 +17,7 @@
   $("cards").innerHTML = projects.map((p, i) => `
     <article class="bough ${side(i)}">
       <h3>${esc(p.name)}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</h3>
-      <p>${esc(p.about)}</p>
+      <p>${linked(p.about)}</p>
       ${p.stack ? `<p class="meta">${esc(p.stack)}</p>` : ""}
       ${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">View ${esc(p.name)}</a>` : ""}
     </article>`).join("");
@@ -403,19 +405,32 @@
     return (v) => paint(ink, v);
   };
 
-  if (song?.src) {
+  if (music?.songs?.length) {
+    const { songs } = music;
     const audio = new Audio(), panel = $("player-panel"), toggle = $("player-toggle"), slider = $("volume"), KEY = "player-volume";
     const note = (text) => { $("player-note").textContent = text; };
-    const expand = (on) => { panel.hidden = !on; toggle.setAttribute("aria-expanded", on); };
+    const pick = $("pick"), list = $("songs").firstElementChild;
+    const drop = (on) => pick.setAttribute("aria-expanded", on);       // styles.css opens and closes the list from this
+    const dropped = () => pick.getAttribute("aria-expanded") === "true";
+    const expand = (on) => { panel.hidden = !on; toggle.setAttribute("aria-expanded", on); if (!on) drop(false); };
     const branch = volumeBranch($("branch"));
     const loud = (v) => {
       audio.volume = (v / 100) ** 2;           // ears hear loudness on a curve, so this makes the slider feel even
       branch(v / 100);
     };
     audio.preload = "none";                    // nobody downloads the song unless they press play
-    audio.src = encodeURI(song.src);
-    $("song").textContent = song.title;
-    $("artist").textContent = song.artist;
+    /* Put one song in the player and the remaining ones in the dropdown */
+    const choose = (song) => {
+      audio.src = encodeURI(song.src);
+      $("song").textContent = song.title;
+      $("artist").textContent = song.artist ?? "";
+      pick.setAttribute("aria-label", `${song.title}${song.artist ? ` by ${song.artist}` : ""}${songs.length > 1 ? ", choose another song" : ""}`);
+      list.innerHTML = songs.map((s, i) => s === song ? "" : `
+        <li><button type="button" data-song="${i}"><span>${esc(s.title)}</span>${s.artist ? `<small>${esc(s.artist)}</small>` : ""}</button></li>`).join("");
+      list.scrollTop = 0;
+    };
+    choose(songs[0]);
+    pick.disabled = songs.length < 2;
 
     /* iPhones ignore volume set by a page, so point to the phone's own buttons there */
     audio.volume = .5;
@@ -425,7 +440,7 @@
 
     let kept = null;
     try { kept = localStorage.getItem(KEY); } catch {}       // storage can be blocked
-    slider.value = kept ?? song.volume ?? 40;
+    slider.value = kept ?? music.volume ?? 40;
     loud(slider.value);
     slider.oninput = () => {
       loud(slider.value);
@@ -446,8 +461,18 @@
     };
     audio.onplaying = () => note(hint);
     $("play").onclick = () => { if (audio.paused) audio.play().catch(failed); else audio.pause(); };
+    pick.onclick = () => drop(!dropped());
+    list.onclick = (e) => {
+      const button = e.target.closest("button");
+      if (!button) return;
+      choose(songs[button.dataset.song]);
+      note(hint);
+      pick.focus();                            // the pressed button is gone from the list now
+      drop(false);
+      audio.play().catch(failed);
+    };
     toggle.onclick = () => expand(panel.hidden);
-    $("player").onkeydown = (e) => { if (e.key === "Escape" && !panel.hidden) { toggle.focus(); expand(false); } };
+    $("player").onkeydown = (e) => { if (e.key !== "Escape" || panel.hidden) return; if (dropped()) { pick.focus(); drop(false); } else { toggle.focus(); expand(false); } };
     $("player").hidden = false;
   }
 

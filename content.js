@@ -4,16 +4,18 @@ const CONTENT = {
   interests: [
     { name: "Scripting", text: "I write scripts for a lot of small tasks. A lot of the time it's more work than it's worth, but I still enjoy it." },
     { name: "Hacking", text: "I've got a home lab, bunch of hacked devices, and a couple of raspberry pis running a couple different projects." },
-    { name: "PC building", text: "I'm a big time gamer and with it comes the need for a solid home build." },
+    { name: "PC gaming", text: "I'm a big time gamer and with it comes the need for a solid home build. I built my own PC as well as a few friends' rigs." },
     { name: "Car maintenance", text: "I drive an Elantra N and like working on it. I do all my basic maintenance and fluid changes myself. So far it has a custom intake, some custom electrical work, software mods, and a few cosmetic changes." },
   ],
 
   /* One branch grows for each project too. `tag`, `stack` and `link` are optional, like this:
-     { name: "Name", about: "What it is.", tag: "In progress", stack: "C#, SQL", link: "https://..." }, */
+     { name: "Name", about: "What it is.", tag: "In progress", stack: "C#, SQL", link: "https://..." },
+     To link words inside `about`, write [the words](https://...). */
   projects: [
     { name: "Home lab", about: "I have a home lab with ~10 TB of storage at home for my documents, family photos and apps." },
     { name: "Raspberry Pis", about: "A couple of Pi projects running around the house, including a custom Pi-hole setup that blocks ads on the whole network." },
     { name: "Music app", about: "Something I've wanted to make for a while. It's still brewing.", tag: "In progress" },
+    { name: "My humble beginnings", about: "I started my software career in high school with this horrendously bad [scratch game](https://scratch.mit.edu/projects/258715044/)... great memories but PLEASE turn the volume down if you dare brave the link." }
   ],
 
   skills: [
@@ -24,8 +26,18 @@ const CONTENT = {
   ],
 
   /* The music player in the corner. `volume` is where the slider starts, from 0 to 100.
-     Delete this whole entry and the player goes away. */
-  song: { src: "music/Racing Mount Pleasant - You Pt. 2.mp3", title: "You Pt. 2", artist: "Racing Mount Pleasant", volume: 40 },
+     The first song is the one showing when the page opens, and the rest are in its dropdown.
+     `artist` is optional. Delete this whole entry and the player goes away. */
+  music: {
+    volume: 40,
+    songs: [
+      { src: "music/Racing Mount Pleasant - You Pt. 2.mp3", title: "You Pt. 2", artist: "Racing Mount Pleasant" },
+      { src: "music/Cameron Winter - Take It With You.mp3", title: "Take It With You", artist: "Cameron Winter" },
+      { src: "music/Junior Mesa - Quit Your Job, Runaway!.mp3", title: "Quit Your Job, Runaway!", artist: "Junior Mesa" },
+      { src: "music/St. Eriksplan.mp3", title: "St. Eriksplan", artist: "Low Roar" },
+      { src: "music/Woke up in Japan.mp3", title: "Woke up in Japan", artist: "friqtao" },
+    ],
+  },
 
   /* `src` is the full-size photo, loaded only when someone opens it.
      `web` is a smaller copy for the slideshow. Leave it out and `src` is used for both.
