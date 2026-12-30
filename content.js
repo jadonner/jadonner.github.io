@@ -20,7 +20,7 @@ const CONTENT = {
     ["Education", "University at Buffalo, B.S. Computer Science, minor in Math, graduated May 2023"],
     ["Languages", "C#, SQL, Python, C, C++, Scala, JavaScript, HTML/CSS"],
     ["Platforms and data", ".NET, ASP.NET, AWS, PostgreSQL, SQL Server"],
-    ["Tools", "Git/GitHub, Visual Studio, VS Code, IntelliJ, PyCharm, pgAdmin"],
+    ["Tools", "Claude Code, Codex, Copilot, Visual Studio, IntelliJ, Git/GitHub"],
   ],
 
   /* The music player in the corner. `volume` is where the slider starts, from 0 to 100.
