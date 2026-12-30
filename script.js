@@ -1,7 +1,7 @@
 {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const { interests, skills, projects, photos } = CONTENT;
+  const { interests, skills, projects, photos, song } = CONTENT;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Text, from content.js ---------- */
@@ -365,6 +365,91 @@
       });
     });
   };
+
+  /* ---------- Music player: a seal in the corner that opens a small panel ---------- */
+  /* The volume slider's branch: the tree's own brushes at a smaller scale. Louder is longer and
+     thicker, with more twigs and needles. A faint copy underneath shows where it can grow */
+  const volumeBranch = (box) => {
+    const wide = 162, high = 58, scale = 0.4, sharp = Math.max(2, devicePixelRatio), size = 15, thick = 17;
+    const layer = () => {
+      const c = document.createElement("canvas");
+      c.width = wide * sharp; c.height = high * sharp;
+      box.prepend(c);
+      const ctx = c.getContext("2d");
+      ctx.setTransform(sharp * scale, 0, 0, sharp * scale, 0, 0);
+      return ctx;
+    };
+    const ease = (v, from, to) => clamp((v - from) / (to - from), 0, 1);
+    const line = curve([[-14, 128], [28, 122], [66, 101], [112, 108], [150, 90], [205, 99], [248, 84], [300, 92], [345, 80], [402, 84]].map(([x, y]) => ({ x, y })));
+    const twigs = [[0.15, 20, -42, 5], [0.33, 34, -25, 7.5], [0.5, 12, -40, 5.5], [0.66, 30, -16, 7], [0.86, 8, -14, 5]].map(([t, dx, dy, spread], i) => {
+      const q = line.find((p) => p.x >= t * 405);
+      return { t, path: curve([q, { x: q.x + dx * 0.25, y: q.y + dy * 0.5 }, { x: q.x + dx, y: q.y + dy }]), x: q.x + dx, y: q.y + dy + size * 0.5, wide: size * spread, seed: 40 + i };
+    });
+    const paint = (ctx, v) => {
+      ctx.clearRect(0, 0, wide / scale, high / scale);
+      const on = (y0, y1, stroke) => stroke(ctx);
+      const draw = (stroke, from = 0) => { for (let i = from; i < stroke.n; i++) stroke.step(i); };
+      const tip = (8 + v * (wide - 16)) / scale, grown = line.filter((p) => p.x <= tip);      // the tip stays under the handle
+      if (v > 0) draw(limb(on, grown, (t) => (thick * (0.3 + 0.7 * v) * (1 - t) ** 0.85 + 1.5), 5, { dense: thick }));
+      for (const { t, path, x, y, wide, seed } of twigs) {
+        const long = ease(v, t + 0.02, t + 0.08), full = ease(v, t + 0.04, t + 0.14);
+        if (long) draw(limb(on, path.slice(0, Math.max(3, Math.ceil(path.length * long))), (k) => (1 - k) * 4.5 * long + 1, seed, { dense: 5 }));
+        if (full) { const needles = pad(on, x, y, wide, size * 1.4, size, seed); draw(needles, Math.floor(needles.n * (1 - full))); }
+      }
+    };
+    const ink = layer(), bare = layer();
+    bare.canvas.className = "bare";
+    paint(bare, 1);
+    return (v) => paint(ink, v);
+  };
+
+  if (song?.src) {
+    const audio = new Audio(), panel = $("player-panel"), toggle = $("player-toggle"), slider = $("volume"), KEY = "player-volume";
+    const note = (text) => { $("player-note").textContent = text; };
+    const expand = (on) => { panel.hidden = !on; toggle.setAttribute("aria-expanded", on); };
+    const branch = volumeBranch($("branch"));
+    const loud = (v) => {
+      audio.volume = (v / 100) ** 2;           // ears hear loudness on a curve, so this makes the slider feel even
+      branch(v / 100);
+    };
+    audio.preload = "none";                    // nobody downloads the song unless they press play
+    audio.src = encodeURI(song.src);
+    $("song").textContent = song.title;
+    $("artist").textContent = song.artist;
+
+    /* iPhones ignore volume set by a page, so point to the phone's own buttons there */
+    audio.volume = .5;
+    const hint = audio.volume === .5 ? "" : "Use your phone's buttons for volume.";
+    $("loudness").hidden = !!hint;
+    note(hint);
+
+    let kept = null;
+    try { kept = localStorage.getItem(KEY); } catch {}       // storage can be blocked
+    slider.value = kept ?? song.volume ?? 40;
+    loud(slider.value);
+    slider.oninput = () => {
+      loud(slider.value);
+      try { localStorage.setItem(KEY, slider.value); } catch {}
+    };
+
+    const sync = () => {
+      $("player").classList.toggle("playing", !audio.paused);
+      $("play").setAttribute("aria-label", audio.paused ? "Play" : "Pause");
+    };
+    audio.onplay = audio.onpause = sync;
+    const failed = (e) => {
+      if (e.name === "AbortError") return;     // paused before it began
+      audio.pause();
+      audio.load();                            // so the next press tries again
+      sync();                                  // load() swallows the pause event
+      note("The song couldn't be loaded.");
+    };
+    audio.onplaying = () => note(hint);
+    $("play").onclick = () => { if (audio.paused) audio.play().catch(failed); else audio.pause(); };
+    toggle.onclick = () => expand(panel.hidden);
+    $("player").onkeydown = (e) => { if (e.key === "Escape" && !panel.hidden) { toggle.focus(); expand(false); } };
+    $("player").hidden = false;
+  }
 
   /* ---------- Plant the tree against the text as it is laid out now ---------- */
   let trunk, wood, growths = [], marks = [], head = 0, offset = 0;

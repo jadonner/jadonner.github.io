@@ -70,6 +70,18 @@
   </footer>
 </main>
 
+<aside id="player" aria-label="Music player" hidden>
+  <div id="player-panel" hidden>
+    <p><span id="song"></span><small id="artist"></small></p>
+    <div class="controls">
+      <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4Q14 7 20 12Q13 16 7 20Q8 12 7 4Z"/><path class="stop" d="M8 4Q9 12 8 20M16 4Q15 12 16 20"/></svg></button>
+      <label id="loudness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10ZM15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/></svg><span id="branch"><input id="volume" type="range" min="0" max="100" aria-label="Volume"></span></label>
+    </div>
+    <p id="player-note" role="status"></p>
+  </div>
+  <button class="seal" id="player-toggle" type="button" aria-label="Music player" aria-expanded="false" aria-controls="player-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6Q14 6 19 3.5V15.5"/><ellipse cx="6.5" cy="18" rx="2.8" ry="2.2"/><ellipse cx="16.5" cy="15.5" rx="2.8" ry="2.2"/></svg></button>
+</aside>
+
 <dialog id="viewer" aria-label="Full-size photo">
   <div id="stage" tabindex="0" autofocus><img id="big" alt="" draggable="false"></div>
   <div class="bar">

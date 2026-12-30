@@ -23,6 +23,10 @@ const CONTENT = {
     ["Tools", "Git/GitHub, Visual Studio, VS Code, IntelliJ, PyCharm, pgAdmin"],
   ],
 
+  /* The music player in the corner. `volume` is where the slider starts, from 0 to 100.
+     Delete this whole entry and the player goes away. */
+  song: { src: "music/Racing Mount Pleasant - You Pt. 2.mp3", title: "You Pt. 2", artist: "Racing Mount Pleasant", volume: 40 },
+
   /* `src` is the full-size photo, loaded only when someone opens it.
      `web` is a smaller copy for the slideshow. Leave it out and `src` is used for both.
      `alt` describes the picture for people who can't see it. */
